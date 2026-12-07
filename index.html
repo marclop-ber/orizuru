@@ -300,8 +300,8 @@ body.on-home .title{cursor:default}
   .hello p,.hello .k{max-width:640px}
   /* botones con tamaño natural, centrados */
   .acts{max-width:560px;margin:22px auto 0}
-  .first{max-width:1100px;margin:34px auto 0}
-  .sparks{grid-template-columns:repeat(3,1fr);gap:14px}
+  .home .first{max-width:1100px;margin:40px auto 0}
+  .home .sparks{grid-template-columns:repeat(3,1fr);gap:14px}
   .spark{min-height:96px}
   .hgrid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(290px,1fr);gap:22px;align-items:stretch;margin-top:32px}
   .hgrid .resume{margin:0;height:100%}
@@ -324,7 +324,7 @@ body.on-home .title{cursor:default}
 .shelf .p{font-family:var(--serif);font-size:14px;line-height:1.55;color:var(--ink2);margin-top:8px;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 /* sin historias: chispas */
-.first{margin-top:28px;text-align:center}
+.first{margin-top:30px;text-align:left}
 .first h4{font-family:var(--display);font-style:italic;font-weight:600;font-size:24px;margin:0 0 4px;color:var(--ink)}
 .first p{font-size:13.5px;color:var(--muted);margin:0 0 14px}
 .sparks{display:grid;gap:9px}
@@ -332,6 +332,14 @@ body.on-home .title{cursor:default}
   background:var(--soft);color:var(--ink2);font-family:var(--display);font-style:italic;font-size:17.5px;line-height:1.35;transition:border-color .15s,transform .15s}
 .spark:hover{border-color:var(--line2);transform:translateX(3px)}
 .spark em{font-style:normal;color:var(--rose);flex:none}
+.spark small{display:block;font-family:var(--sans);font-style:normal;font-size:9.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--rose);margin-bottom:4px}
+.ideas-h{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;text-align:left;margin-bottom:12px}
+.ideas-h p{margin:0}
+.shuffle{flex:none;background:none;border:1px solid var(--line);color:var(--rose);border-radius:999px;padding:8px 14px;
+  font-family:var(--display);font-style:italic;font-size:16px;transition:background .15s,border-color .15s}
+.shuffle:hover{background:var(--soft);border-color:var(--line2)}
+.sparks.deal .spark{animation:rise .45s cubic-bezier(.2,.8,.2,1) both}
+.sparks.deal .spark:nth-child(2){animation-delay:.06s}.sparks.deal .spark:nth-child(3){animation-delay:.12s}
 @media (prefers-reduced-motion:reduce){.home>*,.sky *{animation:none!important}.sky .crane{display:none}}
 @media (min-width:900px){.msg.ai .body{font-size:19px}}
 @media (max-width:380px){#btnContinue{padding:0 9px;font-size:15px}.icon{width:36px;height:36px}}
@@ -824,19 +832,212 @@ const SCENE_SVG = `<svg class="scene" viewBox="-300 0 1200 260" preserveAspectRa
 // grullas: [ancho, altura, duración, retraso, oscilación, hacia atrás]
 const FLOCK = [[34, 34, 24, 0, -26, 0], [22, 70, 31, 6, 18, 0], [18, 22, 38, 15, -14, 1], [28, 120, 27, 18, -30, 0],
   [15, 98, 44, 4, 12, 1], [24, 150, 35, 27, -18, 1], [13, 48, 50, 33, 10, 0], [20, 176, 41, 12, -22, 0]];
-const SPARKS = [
-  'Dos desconocidas comparten paraguas en una parada de autobús… y el autobús nunca llega.',
-  'Mi peor enemiga de la universidad es ahora mi jefa. Y recuerda todo.',
-  'Una boda, un vestido equivocado y la única persona que se ríe de verdad.',
-  'Heredo una librería vieja; la inquilina del segundo piso no piensa irse.',
-  'Un viaje en carretera con mi ex porque nadie más tiene auto.',
-  'Encuentro cartas sin enviar escondidas en un libro de segunda mano.',
-  'La vecina toca el violín a las 3 a. m. Hoy por fin voy a quejarme.',
-  'Me inscriben por error en un concurso de cocina. En pareja.',
-  'Un apagón en el edificio y alguien toca mi puerta con una vela.',
-  'Mi mejor amiga me pide fingir ser su novia en la cena familiar.',
-  'Una tormenta nos deja atrapadas en una cabaña con una sola cama.'
+// banco de ideas por tipo: la portada muestra 3 de tipos distintos y se pueden barajar
+const TROPES = [
+  ['enemigas', 'Enemigas a amantes', [
+    'Mi peor enemiga de la universidad es ahora mi jefa. Y recuerda todo.',
+    'Nos odiamos desde el kínder y ahora nos toca organizar juntas la boda de nuestras hermanas.',
+    'Mi rival en el concurso de repostería me acaba de salvar el pastel. No sé si agradecerle o vengarme.',
+    'La crítica que destrozó mi primer libro se muda al departamento de al lado.']],
+  ['falsa', 'Relación falsa', [
+    'Mi mejor amiga me pide fingir ser su novia en la cena familiar.',
+    'Necesito una cita para la boda de mi ex. La única disponible es la chica más insoportable de la oficina.',
+    'Fingimos ser pareja para ganar un viaje en un concurso de radio. El viaje es de dos semanas.',
+    'Le mentí a mi abuela diciendo que tenía novia. Ahora viene de visita y la vecina aceptó ayudarme.']],
+  ['convivencia', 'Convivencia forzada', [
+    'Una tormenta nos deja atrapadas en una cabaña con una sola cama.',
+    'Heredo una librería vieja; la inquilina del segundo piso no piensa irse.',
+    'Por un error del casero, dos personas firmaron contrato por el mismo departamento.',
+    'Un apagón en el edificio y alguien toca mi puerta con una vela.']],
+  ['segunda', 'Segunda oportunidad', [
+    'Un viaje en carretera con mi ex porque nadie más tiene auto.',
+    'Diez años después, mi primer amor entra a la cafetería donde trabajo. Y no me reconoce.',
+    'Encuentro cartas sin enviar escondidas en un libro de segunda mano… y están dirigidas a mí.',
+    'La reunión de exalumnos, la misma canción de entonces y la persona que nunca olvidé.']],
+  ['prohibido', 'Amor prohibido', [
+    'Me enamoro de la hermana mayor de mi mejor amiga. Ella no puede enterarse. Ninguna de las dos.',
+    'La guardaespaldas que contrató mi padre tiene una sola regla: nada de distracciones.',
+    'Somos de familias que llevan tres generaciones peleadas por una receta de tamales.',
+    'Mi nueva profesora de baile es la exnovia de mi hermano.']],
+  ['comedia', 'Comedia y caos', [
+    'La vecina toca el violín a las 3 a. m. Hoy por fin voy a quejarme.',
+    'Me inscriben por error en un concurso de cocina. En pareja.',
+    'Una boda, un vestido equivocado y la única persona que se ríe de verdad.',
+    'Mando un audio criticando a mi cita… a mi cita.']],
+  ['destino', 'Destino', [
+    'Dos desconocidas comparten paraguas en una parada de autobús… y el autobús nunca llega.',
+    'Cada noche sueño con la misma mujer. Hoy entró a la librería donde trabajo.',
+    'Nos tocó el mismo asiento en un vuelo sobrevendido. La aerolínea dice que una tiene que ceder.',
+    'Encuentro un celular perdido y la dueña me escribe desde el número de su hermana.']],
+  ['amigas', 'De amigas a algo más', [
+    'Llevo quince años siendo la mejor amiga de Valeria. Hoy me pidió que la ayude a declararse… a otra.',
+    'Hicimos un pacto a los veinte: si a los treinta seguíamos solteras, nos casábamos. Mañana cumplo treinta.',
+    'Mi mejor amiga y yo nos besamos en una fiesta y acordamos fingir que no pasó. No está funcionando.',
+    'Compartimos departamento desde la universidad. Ella se muda la próxima semana y yo no sé cómo decirle que no se vaya.',
+    'Siempre fui la que la consolaba después de cada ruptura. Esta vez, la que terminó con alguien soy yo… por ella.']],
+  ['fuego', 'A fuego lento', [
+    'Trabajamos en la misma biblioteca hace dos años y solo hablamos para pelear por el turno de la mañana.',
+    'Mi socia en el restaurante y yo tenemos una regla: nada personal. Llevamos un año rompiéndola de a poquito.',
+    'Ella me deja una nota en el libro que devuelvo cada semana. Nunca firma.',
+    'Seis meses de clases de cerámica juntas, y apenas hoy me dijo su nombre.']],
+  ['oficina', 'Oficina y jefas', [
+    'Mi nueva jefa es la chica a la que le derramé café en el metro el lunes.',
+    'Nos mandan juntas a cerrar un contrato en otra ciudad. Hay un solo cuarto de hotel disponible.',
+    'Compito con mi compañera de escritorio por un ascenso. Lo malo es que me encanta cómo trabaja.',
+    'Me equivoqué de chat y le mandé a mi jefa el meme que hice sobre ella.',
+    'La pasante que entrené hace cinco años ahora es la directora. Y quiere hablar conmigo a solas.']],
+  ['famosa', 'Famosa y desconocida', [
+    'Una cantante famosa se esconde de los paparazzi en mi floristería. No tengo idea de quién es.',
+    'Me contratan como asistente personal de una actriz insoportable durante el rodaje en mi pueblo.',
+    'La influencer que me hizo trizas en una reseña aparece en mi café pidiendo una segunda oportunidad.',
+    'Escribo fanfics de una banda… y la vocalista acaba de encontrar el mío.']],
+  ['realeza', 'Lujo y realeza', [
+    'Soy la chef del palacio. La princesa baja a la cocina cada noche con una excusa distinta.',
+    'Heredera de una fortuna, me escapo de mi propia boda y me subo al primer taxi que pasa.',
+    'Me hacen pasar por la novia de una millonaria para una gala. Su exesposa también va.',
+    'La duquesa necesita una profesora de esgrima. La última renunció a los tres días.']],
+  ['epoca', 'De época', [
+    'Ciudad de México, 1950: canto boleros en un club nocturno y la esposa del dueño no deja de mirarme.',
+    'Siglo XIX: soy la institutriz de una familia rica y la hermana mayor vuelve de Europa con muchos secretos.',
+    'Años veinte, un bar clandestino y una detective que vino a cerrarlo pero se quedó a bailar.',
+    'Una pintora y su modelo en el París de 1890. Nadie puede ver el cuadro terminado.']],
+  ['fantasia', 'Fantasía', [
+    'Soy la bruja del pueblo y la nueva alcaldesa quiere prohibir la magia. Empezando por mí.',
+    'Una sirena varada en mi playa necesita tres días en tierra para volver al mar.',
+    'Me toca proteger a la heredera de un reino enemigo durante una tregua de un mes.',
+    'Hago pociones de amor por encargo. La única clienta a la que no puedo atender es la que me gusta.',
+    'Una dragona transformada en mujer pide trabajo en mi taller de herrería.']],
+  ['misterio', 'Misterio', [
+    'Mi vecina desapareció hace una semana y la única que me cree es la detective más gruñona de la ciudad.',
+    'Heredo una casa con un diario escondido que habla de una mujer… que soy yo.',
+    'Dos periodistas rivales investigando el mismo caso. Una pista, un solo auto, ninguna confianza.',
+    'Alguien me deja flores en la puerta cada viernes con un acertijo distinto.']],
+  ['paranormal', 'Fantasmas y lo inexplicable', [
+    'El fantasma de mi departamento es una chica de los años ochenta que critica toda mi ropa.',
+    'Puedo ver los hilos rojos del destino de todos… menos el mío.',
+    'Cada vez que me duermo despierto en la vida de otra mujer, en otra ciudad.',
+    'Mi nueva compañera de cuarto no tiene reflejo y se niega a hablar del tema.']],
+  ['tiempo', 'Viajes en el tiempo', [
+    'Despierto diez años en el pasado, el día antes de conocer al amor de mi vida. Esta vez quiero hacerlo bien.',
+    'Repito el mismo martes una y otra vez. Lo único que cambia es la desconocida del metro.',
+    'Una carta llega con cincuenta años de retraso y la remitente sigue viva.',
+    'Encuentro una cámara antigua que fotografía el futuro. En todas las fotos aparezco con ella.']],
+  ['viaje', 'Viajes', [
+    'Perdí el último tren en un pueblo de Italia y la única posada tiene una dueña muy poco amable.',
+    'Nos tocó compartir camarote en un crucero de solteras al que ninguna de las dos quería ir.',
+    'Un mochilazo por Sudamérica, una guía que no habla de su pasado y mil kilómetros por delante.',
+    'Mi vuelo se cancela por una tormenta de nieve y la única persona que conozco en el aeropuerto es mi ex.']],
+  ['familia', 'Drama familiar', [
+    'Vuelvo a mi pueblo para el funeral de mi abuela y la albacea del testamento es mi primer amor.',
+    'Mi hermana se casa con el hermano de la chica que me rompió el corazón.',
+    'Mi mamá organiza citas a ciegas sin avisarme. La de hoy resultó ser mi profesora de la prepa.',
+    'Una navidad, tres generaciones bajo el mismo techo y una novia que llevé sin decir que era mi novia.']],
+  ['sanar', 'Sanar juntas', [
+    'Soy fisioterapeuta y mi nueva paciente es una exatleta que no quiere volver a caminar… ni hablar conmigo.',
+    'Las dos estamos en el mismo grupo de duelo y nunca decimos a quién perdimos.',
+    'Una bombera que salvó mi casa del incendio sigue viniendo a ver cómo estoy.',
+    'Después de mi divorcio me mudo a un faro. La guardiana del faro no estaba avisada.']],
+  ['musica', 'Música y arte', [
+    'Toco el piano en un hotel y una huésped pide la misma canción triste todas las noches.',
+    'Mi banda necesita una baterista para la gira y la única disponible es mi exnovia.',
+    'Una pintora callejera me usa de modelo sin permiso y el mural se hace viral.',
+    'Somos las dos finalistas de un concurso de canto. Solo puede ganar una.']],
+  ['estudio', 'Universidad', [
+    'Mi compañera de tesis y yo no nos soportamos. Faltan tres meses para entregar.',
+    'Me asignan de tutora a la capitana del equipo de fútbol, que va a reprobar química.',
+    'La residencia se inunda y me reasignan a la habitación de la chica más popular del campus.',
+    'Una profesora suplente, una alumna que ya no es alumna y un congreso fuera de la ciudad.']],
+  ['omegaverse', 'Omegaverse', [
+    'Soy una omega que se hace pasar por beta para trabajar en la manada. La nueva alfa del territorio ya sospecha.',
+    'Mi celo se adelantó en plena negociación entre clanes, y la única alfa en la sala es la líder rival.',
+    'Una alfa que odia los vínculos y una omega que necesita una pareja falsa para no perder su puesto en el consejo.',
+    'Me mudo a una ciudad donde los aromas se ocultan por ley. El de mi vecina se me escapa por debajo de la puerta.',
+    'El vínculo se formó por accidente en una noche que ninguna de las dos recuerda bien. Ahora hay que romperlo… o no.']],
+  ['vampiros', 'Vampiros', [
+    'Trabajo de noche en un banco de sangre. La clienta de cada jueves nunca trae receta y siempre pide O negativo.',
+    'La vampira más antigua de la ciudad me contrata como su asistente diurna. Regla número uno: nunca abras las cortinas.',
+    'Una cazadora de vampiros recién graduada y su primer objetivo: una vampira que solo bebe de bolsitas y cuida gatos.',
+    'Me mordió por error y ahora estamos unidas por la sangre. Ella está más avergonzada que yo.',
+    'Lleva trescientos años sola y dice que no siente nada. Entonces, ¿por qué viene a mi panadería cada madrugada?']],
+  ['lobos', 'Lobas y cambiaformas', [
+    'Atropellé a un lobo en la carretera. A la mañana siguiente, una mujer con la misma herida toca mi puerta.',
+    'Soy la veterinaria del pueblo y empiezo a notar que mis pacientes más grandes tienen nombre y apellido.',
+    'La heredera de la manada debe elegir pareja antes de la luna llena. Me eligió a mí, una humana que vino de vacaciones.',
+    'Mi compañera de cuarto desaparece tres noches al mes y vuelve con hojas en el pelo.']],
+  ['sobrenatural', 'Brujas, demonios y ángeles', [
+    'Invoqué a un demonio para aprobar el semestre. Llegó una demonia con lentes que quiere ayudarme a estudiar de verdad.',
+    'Soy un ángel guardián y mi protegida no deja de meterse en problemas. Empiezo a sospechar que lo hace a propósito.',
+    'Un aquelarre de cuatro brujas necesita una quinta para el ritual. La única candidata no cree en nada.',
+    'Vendí mi alma a los diecisiete por un deseo tonto. La cobradora llegó, y es encantadora.',
+    'La parca viene por mí y se equivoca de nombre. Ahora tiene que quedarse hasta corregir el papeleo.']],
+  ['academia', 'Academia de magia', [
+    'Me admiten por error en una academia de magia. Mi compañera de cuarto es la mejor alumna y lo sabe.',
+    'Dos herederas de casas rivales obligadas a compartir el proyecto final de alquimia.',
+    'La profesora de defensa tiene una sola regla: nadie entra al ala norte. Yo ya entré. Y ella me vio.',
+    'Mi familiar mágico es una gata que se convierte en mujer cuando nadie me mira.']],
+  ['mafia', 'Mafia y peligro', [
+    'Soy la contadora de una familia mafiosa y la hija del jefe acaba de descubrir el hueco en los libros. Lo hice yo.',
+    'La asesina que vino por mí decidió que prefiere protegerme. Ninguna de las dos sabe por qué.',
+    'Me caso por conveniencia con la heredera de la familia rival para frenar una guerra.',
+    'Soy policía encubierta en un casino clandestino y la dueña me invitó a cenar.']],
+  ['scifi', 'Ciencia ficción', [
+    'Somos las dos únicas tripulantes despiertas en una nave que viaja cien años. Y ella ronca.',
+    'Diseñé a la inteligencia artificial perfecta. Ahora me pide salir.',
+    'En una colonia en Marte la llegada de la nueva médica es todo un acontecimiento. Para mí más que para nadie.',
+    'Un mundo donde un reloj en la muñeca cuenta los días hasta conocer a tu alma gemela. El mío llegó a cero… en un funeral.']],
+  ['distopia', 'Distopía y fin del mundo', [
+    'Tres años después del colapso, la única farmacia en pie la custodia una mujer con arco y muy mal genio.',
+    'Me asignan una pareja por sorteo, como a todos. La mía es la rebelde que quiere tumbar el sistema.',
+    'Sobrevivimos al apocalipsis zombi en el mismo supermercado. Ella cree que el pasillo de chocolates es suyo.',
+    'En una ciudad donde está prohibido tocarse, ella me roza la mano en el metro.']],
+  ['mitos', 'Mitos y cuentos', [
+    'Soy la bruja del mar y la sirenita no quiere piernas: quiere quedarse conmigo.',
+    'Perséfone baja al inframundo y la diosa que gobierna ahí no es lo que le contaron.',
+    'Le robé una manzana a la madrastra de Blancanieves. Me atrapó. Me ofreció trabajo.',
+    'La Llorona sale cada noche al río. Yo soy la única que se sienta a escucharla.']],
+  ['matrimonio', 'Matrimonio arreglado', [
+    'Nuestras familias firmaron el compromiso cuando teníamos cinco años. Nos conocemos hoy, en el altar.',
+    'Me caso para conseguir la visa; ella, para cobrar la herencia. Contrato de un año, sin sentimientos.',
+    'Dos reinas obligadas a casarse para sellar la paz. La noche de bodas la pasan jugando ajedrez… y no es lo peor.',
+    'Mi abuela me dejó su rancho con una condición: casarme antes de un año. La vecina necesita dinero.']],
+  ['deporte', 'Deportes', [
+    'Soy la nueva fisioterapeuta de un equipo de fútbol y la capitana se lesiona cada semana. Sospechosamente.',
+    'Dos tenistas rivales obligadas a jugar dobles en el torneo más importante del año.',
+    'Le doy clases de surf a una ejecutiva que no sabe nadar y no lo quiere admitir.',
+    'Entreno boxeo para defenderme. Mi entrenadora dice que bajo la guardia cada vez que me mira.']],
+  ['pueblo', 'Pueblo pequeño', [
+    'Vuelvo a mi pueblo después de quince años y la única cafetería la atiende la chica a la que dejé plantada en la graduación.',
+    'Soy la nueva doctora de un pueblo de doscientas personas. Todos opinan de mi vida. Sobre todo la mecánica.',
+    'Organizo el festival del pueblo y mi coorganizadora quiere cambiar absolutamente todo.',
+    'Compré una casa en ruinas sin visitarla. La carpintera del pueblo dice que tardará un año. Ojalá dos.']],
+  ['piratas', 'Piratas y aventura', [
+    'Me cuelo en un barco pirata disfrazada de grumete. La capitana lo supo desde el primer día.',
+    'Una arqueóloga, un mapa robado y una contrabandista que conoce la selva mejor que nadie.',
+    'Me secuestran por error para pedir rescate. Mi familia no quiere pagar, así que la pirata y yo hacemos un trato.',
+    'Busco el tesoro de mi bisabuela. Mi competencia es una cazatesoros con mucho estilo y ningún escrúpulo.']]
 ];
+const SPARKS = TROPES.flatMap(([, , ideas]) => ideas);
+// no repetir: se recuerdan las ideas ya mostradas (en este dispositivo) y no vuelven
+// hasta que se hayan visto casi todas; cada tanda trae 3 tipos distintos
+const SEEN_KEY = 'orizuru-ideas-vistas';
+function freshIdeas(n) {
+  let seen = []; try { seen = JSON.parse(localStorage.getItem(SEEN_KEY) || '[]'); } catch (_) {}
+  let pool = SPARKS.filter(t => !seen.includes(t));
+  if (pool.length < n * 2) { seen = []; pool = SPARKS.slice(); } // ya se vieron casi todas: empezar otra vuelta
+  const out = [], usedTropes = new Set();
+  for (const t of pick(pool, pool.length)) {
+    const trope = TROPES.find(x => x[2].includes(t))[0];
+    if (usedTropes.has(trope)) continue;
+    usedTropes.add(trope); out.push(t);
+    if (out.length === n) break;
+  }
+  try { localStorage.setItem(SEEN_KEY, JSON.stringify([...seen, ...out])); } catch (_) {}
+  return out;
+}
+function sparkCards() {
+  const label = idea => (TROPES.find(t => t[2].includes(idea)) || [, ''])[1];
+  return freshIdeas(3).map(t => `<button class="spark" data-spark="${esc(t)}"><em>❧</em><span><small>${esc(label(t))}</small>${esc(t)}</span></button>`).join('');
+}
 function pick(arr, n) { return arr.slice().sort(() => Math.random() - .5).slice(0, n); }
 function ago(t) {
   const m = Math.round((Date.now() - t) / 60000);
@@ -844,11 +1045,6 @@ function ago(t) {
   const h = Math.round(m / 60); if (h < 24) return `hace ${h} h`;
   const d = Math.round(h / 24); if (d === 1) return 'ayer'; if (d < 30) return `hace ${d} días`;
   return new Date(t).toLocaleDateString();
-}
-function preview(s, n) {
-  const lastAi = [...s.messages].reverse().find(m => m.role === 'assistant' && txt(m).trim());
-  if (!lastAi) return '';
-  return '…' + txt(lastAi).replace(/[*_#]/g, '').replace(/\s+/g, ' ').trim().slice(-n).replace(/^\S*\s/, '');
 }
 function renderHome() {
   document.body.classList.add('on-home');
@@ -880,27 +1076,13 @@ function renderHome() {
   const sky = `<div class="sky" aria-hidden="true">${stars}${SCENE_SVG}${cranes}</div>`;
   const greet = `<div class="hello"><div class="k">${hello}</div><h3>Orizuru</h3><p>${line}</p></div>`;
   const acts = `<div class="acts"><button class="btn primary" data-new>＋ Nueva historia</button><button class="btn surprise" data-spark="random">✦ Sorpréndeme</button></div>`;
-  if (!list.length) {
-    const sparks = pick(SPARKS, 3).map(t => `<button class="spark" data-spark="${esc(t)}"><em>❧</em><span>${esc(t)}</span></button>`).join('');
-    chatInner.innerHTML = `<div class="home">${sky}${greet}${acts}
-      <div class="first"><h4>Tu primera grulla</h4><p>Toca una chispa para empezar con esa idea, o escribe la tuya.</p><div class="sparks">${sparks}</div></div></div>`;
-    sizeSky(); return;
-  }
-  const chapters = live().reduce((a, s) => a + s.messages.filter(m => m.role === 'assistant' && txt(m).trim()).length, 0);
-  const top = list.find(s => s.messages.length) || list[0];
-  const rest = list.filter(s => s !== top);
-  const resume = `<button class="sheet resume" data-open="${top.id}"><div class="k">Sigue donde lo dejaste</div>
-    <div class="t">${esc(top.title)}</div>${preview(top, 320) ? `<div class="q">${esc(preview(top, 320))}</div>` : '<div class="q">Aún sin capítulos: el Cuaderno te espera.</div>'}
-    <div class="go"><span>${ago(top.updated)}</span><b>Continuar →</b></div></button>`;
-  const cranesN = Math.min(chapters, 1000);
-  const senba = `<div class="senbazuru"><div class="n">${chapters.toLocaleString()}</div>
-    <div class="l">${chapters === 1 ? 'grulla doblada' : 'grullas dobladas'} de mil: una por cada capítulo<br><i>Dicen que quien dobla mil grullas cumple un deseo.</i></div>
-    <div class="bar"><span style="width:${Math.max(1.5, cranesN / 10)}%"></span></div></div>`;
-  const shelf = rest.length ? `<div class="shelf-h"><h4>Tu estantería</h4><span>${list.length} historias</span></div><div class="shelf">${rest.map(s =>
-    `<button class="sheet" data-open="${s.id}"><div class="t">${esc(s.title)}</div>
-      <div class="d">${ago(s.updated)}</div>
-      <div class="p">${esc(preview(s, 200) || ((s.bible || '').trim() ? 'Cuaderno listo; aún sin capítulos.' : 'Aún sin capítulos.'))}</div></button>`).join('')}</div>` : '';
-  chatInner.innerHTML = `<div class="home">${sky}${greet}<div class="hgrid">${resume}<div class="side">${acts}${senba}</div></div>${shelf}</div>`;
+  // ideas: 3 chispas al azar (cada una dice su tropo) y un botón para barajar
+  const ideas = `<div class="first">
+    <div class="ideas-h"><div><h4>${list.length ? '¿Otra historia? Toma una chispa' : 'Tu primera grulla'}</h4>
+      <p>Toca una idea para empezar con ella, o escribe la tuya.</p></div>
+      <button class="shuffle" data-shuffle title="Otras ideas">↻ Otras ideas</button></div>
+    <div class="sparks" id="sparks">${sparkCards()}</div></div>`;
+  chatInner.innerHTML = `<div class="home">${sky}${greet}${acts}${ideas}</div>`;
   sizeSky();
 }
 // las grullas cruzan todo el ancho del cielo
@@ -967,10 +1149,15 @@ chat.addEventListener('scroll', () => $('#toBottom').classList.toggle('show', !n
 $('#toBottom').onclick = () => scrollBottom(true);
 
 chatInner.addEventListener('click', async e => {
+  if (e.target.closest('[data-shuffle]')) { // barajar solo las ideas, sin redibujar toda la portada
+    const box = $('#sparks'); box.innerHTML = sparkCards();
+    box.classList.remove('deal'); void box.offsetWidth; box.classList.add('deal');
+    return;
+  }
   const h = e.target.closest('[data-open],[data-new],[data-spark]');
   if (h) {
     if (h.dataset.open) openStory(h.dataset.open);
-    else if (h.dataset.spark) createStory(h.dataset.spark === 'random' ? pick(SPARKS, 1)[0] : h.dataset.spark);
+    else if (h.dataset.spark) createStory(h.dataset.spark === 'random' ? freshIdeas(1)[0] : h.dataset.spark);
     else createStory();
     return;
   }
