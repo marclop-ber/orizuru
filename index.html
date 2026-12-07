@@ -92,8 +92,9 @@ header{position:relative;z-index:5;display:flex;align-items:center;gap:8px;
   font-family:var(--display);font-style:italic;font-size:19.5px;line-height:1.42;color:var(--ink2);white-space:pre-wrap;word-wrap:break-word}
 .msg.user .label{display:block;font-family:var(--sans);font-style:normal;font-size:9.5px;font-weight:600;letter-spacing:.24em;
   text-transform:uppercase;color:var(--rose);margin-bottom:5px}
-.msg.ai .body{font-family:var(--serif);font-size:18px;line-height:1.8;color:var(--ink);word-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
-.msg.ai .body p{margin:0 0 1.05em}
+.msg.ai .body{font-family:var(--serif);font-size:18px;line-height:1.8;color:var(--ink);word-wrap:break-word;hyphens:manual;-webkit-hyphens:manual}
+/* texto de libro: renglones parejos de borde a borde; las palabras largas se parten con guion por sílabas */
+.msg.ai .body p{margin:0 0 1.05em;text-align:justify;text-justify:inter-word}
 .msg.ai .body p:first-child::first-letter{font-family:var(--display);float:left;font-size:3.7em;line-height:.8;
   padding:7px 10px 0 0;color:var(--rose);font-weight:600}
 .msg.ai .body i{color:var(--thought)}
@@ -205,15 +206,15 @@ input:focus,select:focus,textarea.f:focus{border-color:var(--rose)}
 #login .lnk{background:none;border:0;color:var(--muted);font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:2px;cursor:pointer}
 #login .lnk:hover{color:var(--rose)}
 /* página principal */
-body.home footer,body.home #btnBible,body.home #btnHome{display:none}
-body.home .title{cursor:default}
+body.on-home footer,body.on-home #btnBible,body.on-home #btnHome{display:none}
+body.on-home .title{cursor:default}
 .home{max-width:680px;margin:0 auto;padding:2vh 0 40px}
 .home>*{animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
 .home>*:nth-child(2){animation-delay:.07s}.home>*:nth-child(3){animation-delay:.14s}
 .home>*:nth-child(4){animation-delay:.21s}.home>*:nth-child(5){animation-delay:.28s}.home>*:nth-child(6){animation-delay:.35s}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
 /* escena de la portada: de noche faro encendido, luna y estrellas; de día sol y nubes */
-.sky{position:relative;height:clamp(230px,42vw,300px);margin:0 -22px;overflow:hidden;
+.sky{position:relative;height:clamp(230px,26vw,340px);margin:0 calc(50% - 50vw);overflow:hidden;
   --k1:#fdf0e6;--k2:#f3cdbc;--k3:#d9a08c;            /* grullas */
   --sea1:#7a2647;--sea2:#9c4f62;--rock1:#3a1d33;--rock2:#4a2440;--rock3:#2e1527;--rock4:#33182d;
   --lamp:#fff4dc;--beam:rgba(255,232,196,.55);--glow:rgba(255,226,180,.55)}
@@ -247,9 +248,9 @@ body.home .title{cursor:default}
 .sky .rays{transform-box:fill-box;transform-origin:center;animation:spin 40s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .sky .cloud{animation:drift linear infinite}
-@keyframes drift{from{transform:translateX(-160px)}to{transform:translateX(760px)}}
+@keyframes drift{from{transform:translateX(-460px)}to{transform:translateX(1060px)}}
 /* grullas */
-.sky .crane{position:absolute;left:0;animation:fly linear infinite;will-change:transform}
+.sky .crane{position:absolute;left:0;width:calc(var(--cw) * var(--cs,1));animation:fly linear infinite;will-change:transform}
 .sky .crane svg{display:block;width:100%;height:auto;animation:flap 1.6s ease-in-out infinite;transform-origin:50% 60%}
 .sky .crane.back svg{scale:-1 1}
 .sky .crane .k1{fill:var(--k1)}.sky .crane .k2{fill:var(--k2)}.sky .crane .k3{fill:var(--k3)}
@@ -285,6 +286,31 @@ body.home .title{cursor:default}
 .senbazuru .l i{color:var(--muted)}
 .senbazuru .bar{height:4px;border-radius:4px;background:var(--soft);overflow:hidden}
 .senbazuru .bar span{display:block;height:100%;background:linear-gradient(90deg,var(--rose2,#c98471),var(--rose));border-radius:4px}
+/* computadora: todo se extiende a lo ancho */
+#chat{overflow-x:hidden}
+@media (min-width:900px){
+  #chat{padding:8px 40px 40px}
+  .inner,.composer{max-width:min(1040px,90vw)}
+  .home{max-width:min(1440px,94vw);padding-top:0}
+  /* la escena crece con la pantalla (sin deformarse: el dibujo escala parejo) */
+  .sky{height:clamp(300px,54vh,520px);--cs:1.7}
+  .hello{margin-top:18px}
+  .hello .k{font-size:22px}
+  .hello h3{font-size:58px}
+  .hello p,.hello .k{max-width:640px}
+  /* botones con tamaño natural, centrados */
+  .acts{max-width:560px;margin:22px auto 0}
+  .first{max-width:1100px;margin:34px auto 0}
+  .sparks{grid-template-columns:repeat(3,1fr);gap:14px}
+  .spark{min-height:96px}
+  .hgrid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(290px,1fr);gap:22px;align-items:stretch;margin-top:32px}
+  .hgrid .resume{margin:0;height:100%}
+  .hgrid .side{display:flex;flex-direction:column;gap:16px}
+  .hgrid .acts{margin:0;grid-template-columns:1fr}
+  .hgrid .senbazuru{margin:0;flex:1}
+  .resume .q{-webkit-line-clamp:5;font-size:16.5px}
+  .shelf{grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+}
 .shelf-h{display:flex;align-items:baseline;justify-content:space-between;margin:34px 2px 12px}
 .shelf-h h4{font-family:var(--display);font-style:italic;font-weight:600;font-size:25px;margin:0;color:var(--ink)}
 .shelf-h span{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
@@ -590,8 +616,55 @@ function paragraphize(t) {
     }).join('\n\n');
   }).join('\n');
 }
+// ---------------------------------------------------------------------
+// Silabeo en español: marca dónde se puede partir cada palabra (guion
+// invisible U+00AD). El navegador solo muestra el guion si la palabra
+// realmente tiene que bajar de renglón, por ejemplo "de-bió".
+// ---------------------------------------------------------------------
+const SHY = '­';
+const V_STRONG = 'aeoáéíóú', V_ALL = 'aeiouáéíóúü';
+const INSEP = /^(?:[pbfgkc][lr]|[td]r)$/;
+function syllableBreaks(w) {
+  const s = w.toLowerCase(), u = []; // unidades: {i: índice en la palabra, v: es vocal, c: letra}
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i], n = s[i + 1], n2 = s[i + 2];
+    if ((c === 'c' && n === 'h') || (c === 'l' && n === 'l') || (c === 'r' && n === 'r')) { u.push({ i, v: false, c: c + n }); i++; continue; }
+    if ((c === 'q' && n === 'u') || (c === 'g' && (n === 'u' || n === 'ü') && n2 && 'eéií'.includes(n2))) { u.push({ i, v: false, c: c + n }); i++; continue; }
+    if (c === 'y') { u.push({ i, v: !(n && V_ALL.includes(n)), c }); continue; }
+    u.push({ i, v: V_ALL.includes(c), c });
+  }
+  const br = [];
+  // núcleos: grupos de vocales; se separan si son dos fuertes o si una débil lleva tilde
+  for (let k = 1; k < u.length; k++) {
+    if (u[k].v && u[k - 1].v) {
+      const a = u[k - 1].c, b = u[k].c;
+      if ((V_STRONG.includes(a) && V_STRONG.includes(b)) || 'íú'.includes(a) || 'íú'.includes(b)) br.push(u[k].i);
+    }
+  }
+  // consonantes entre vocales
+  let k = 0;
+  while (k < u.length && !u[k].v) k++;
+  while (k < u.length) {
+    while (k < u.length && u[k].v) k++;
+    const start = k; while (k < u.length && !u[k].v) k++;
+    if (k >= u.length) break; // consonantes al final de la palabra
+    const cons = u.slice(start, k), n = cons.length;
+    if (n === 1) br.push(cons[0].i);
+    else if (n === 2) br.push(INSEP.test(cons[0].c + cons[1].c) ? cons[0].i : cons[1].i);
+    else if (n === 3) br.push(INSEP.test(cons[1].c + cons[2].c) ? cons[1].i : cons[2].i);
+    else if (n >= 4) br.push(cons[2].i);
+  }
+  return [...new Set(br)].filter(i => i >= 2 && w.length - i >= 2).sort((a, b) => a - b);
+}
+function hyphenate(text) {
+  return text.replace(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{5,}/g, w => {
+    const b = syllableBreaks(w); if (!b.length) return w;
+    let out = '', last = 0; for (const i of b) { out += w.slice(last, i) + SHY; last = i; }
+    return out + w.slice(last);
+  });
+}
 function fmt(t) {
-  let h = esc(paragraphize(t || '')).replace(/^\s*#{1,6}\s+.*$/gm, '');
+  let h = hyphenate(esc(paragraphize(t || ''))).replace(/^\s*#{1,6}\s+.*$/gm, '');
   h = h.replace(/\*\*([^*\n]+?)\*\*/g, '<b>$1</b>').replace(/\*([^*\n]+?)\*/g, '<i>$1</i>');
   return h.split(/\n+/).filter(p => p.trim()).map(p => '<p>' + p + '</p>').join('') || '<p></p>';
 }
@@ -705,18 +778,18 @@ function storyWords(s) { return s.messages.reduce((a, m) => a + words(txt(m)), 0
 const CRANE_SVG = '<svg viewBox="48 44 186 148" aria-hidden="true"><path class="k1" d="M140 147 L72 58 L118 152 Z"/><path class="k2" d="M72 58 L118 152 L102 152 Z"/><path class="k2" d="M140 147 L214 48 L162 152 Z"/><path class="k3" d="M214 48 L162 152 L180 152 Z"/><path class="k1" d="M104 166 L114 160 L66 112 Z"/><path class="k3" d="M66 112 L52 120 L64 122 Z"/><path class="k2" d="M176 162 L186 157 L228 116 Z"/><path class="k1" d="M104 166 L140 144 L176 162 Z"/><path class="k3" d="M104 166 L176 162 L140 188 Z"/></svg>';
 function zigzag(y1, y2, step, x0, x1) { let d = `M${x0} ${y2}`; for (let x = x0, up = true; x <= x1; x += step, up = !up) d += ` L${x} ${up ? y1 : y2}`; return d + ` L${x1} ${y2 + 14} L${x0} ${y2 + 14} Z`; }
 // faro de origami a lo ancho: sin haces ni luna pintados; las luces se animan aparte
-const SCENE_SVG = `<svg class="scene" viewBox="0 0 600 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+const SCENE_SVG = `<svg class="scene" viewBox="-300 0 1200 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
   <defs>
-    <linearGradient id="bmR" x1="300" y1="0" x2="600" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" style="stop-color:var(--beam)"/><stop offset="1" style="stop-color:var(--beam);stop-opacity:0"/></linearGradient>
-    <linearGradient id="bmL" x1="300" y1="0" x2="0" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" style="stop-color:var(--beam)"/><stop offset="1" style="stop-color:var(--beam);stop-opacity:0"/></linearGradient>
+    <linearGradient id="bmR" x1="300" y1="0" x2="680" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" style="stop-color:var(--beam)"/><stop offset="1" style="stop-color:var(--beam);stop-opacity:0"/></linearGradient>
+    <linearGradient id="bmL" x1="300" y1="0" x2="-80" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" style="stop-color:var(--beam)"/><stop offset="1" style="stop-color:var(--beam);stop-opacity:0"/></linearGradient>
     <radialGradient id="lg"><stop offset="0" style="stop-color:var(--glow)"/><stop offset="1" style="stop-color:var(--glow);stop-opacity:0"/></radialGradient>
     <radialGradient id="sunG"><stop offset=".55" stop-color="#f4b98f"/><stop offset="1" stop-color="#f4b98f" stop-opacity="0"/></radialGradient>
     <mask id="moonM"><circle cx="160" cy="44" r="15" fill="#fff"/><circle cx="167" cy="39" r="13" fill="#000"/></mask>
   </defs>
   <g class="night">
     <circle cx="160" cy="44" r="15" fill="#f6dccd" mask="url(#moonM)"/>
-    <path class="beamL" d="M300 91 L0 50 L0 132 Z" fill="url(#bmL)"/>
-    <path class="beamR" d="M300 91 L600 50 L600 132 Z" fill="url(#bmR)"/>
+    <path class="beamL" d="M300 91 L-80 44 L-80 138 Z" fill="url(#bmL)"/>
+    <path class="beamR" d="M300 91 L680 44 L680 138 Z" fill="url(#bmR)"/>
     <circle class="lampglow" cx="300" cy="91" r="30" fill="url(#lg)"/>
   </g>
   <g class="day">
@@ -731,8 +804,8 @@ const SCENE_SVG = `<svg class="scene" viewBox="0 0 600 260" preserveAspectRatio=
       <path class="cloud" style="animation-duration:110s;animation-delay:-5s" d="M0 30 h38 a9 9 0 0 0 -9 -10 a12 12 0 0 0 -19 -2 a8 8 0 0 0 -10 12 Z"/>
     </g>
   </g>
-  <path d="${zigzag(224, 236, 20, -10, 610)}" style="fill:var(--sea1)"/>
-  <path d="${zigzag(242, 252, 18, -10, 610)}" style="fill:var(--sea2)"/>
+  <path d="${zigzag(224, 236, 20, -310, 910)}" style="fill:var(--sea1)"/>
+  <path d="${zigzag(242, 252, 18, -310, 910)}" style="fill:var(--sea2)"/>
   <g transform="translate(150 0)">
     <path d="M104 238 L126 198 L150 214 Z" style="fill:var(--rock1)"/><path d="M126 198 L176 194 L150 214 Z" style="fill:var(--rock2)"/>
     <path d="M176 194 L216 238 L150 214 Z" style="fill:var(--rock3)"/><path d="M104 238 L150 214 L216 238 Z" style="fill:var(--rock4)"/>
@@ -778,7 +851,7 @@ function preview(s, n) {
   return '…' + txt(lastAi).replace(/[*_#]/g, '').replace(/\s+/g, ' ').trim().slice(-n).replace(/^\S*\s/, '');
 }
 function renderHome() {
-  document.body.classList.add('home');
+  document.body.classList.add('on-home');
   $('#titleText').textContent = 'Orizuru';
   $('#titleSub').textContent = sbUser ? '☁ sincronizado' : (state.settings.model ? '' : 'sin servidor configurado');
   const list = live().filter(s => s.messages.length || (s.bible || '').trim() || !DEFAULT_TITLES.includes(s.title.trim().toLowerCase()))
@@ -803,7 +876,7 @@ function renderHome() {
   let stars = '';
   for (let i = 0; i < 34; i++) stars += `<i class="star" style="left:${(Math.random() * 100).toFixed(1)}%;top:${(Math.random() * 62).toFixed(1)}%;animation-delay:${(Math.random() * 3.6).toFixed(2)}s;transform:scale(${(.6 + Math.random() * .8).toFixed(2)})"></i>`;
   const cranes = FLOCK.map(([w, top, dur, delay, bob, back]) =>
-    `<div class="crane${back ? ' back' : ''}" style="width:${w}px;top:${top}px;--bob:${bob}px;animation-duration:${dur}s;animation-delay:-${delay}s;${back ? 'animation-direction:reverse;' : ''}">${CRANE_SVG}</div>`).join('');
+    `<div class="crane${back ? ' back' : ''}" style="--cw:${w}px;top:${(top / 260 * 100).toFixed(1)}%;--bob:${bob}px;animation-duration:${dur}s;animation-delay:-${delay}s;${back ? 'animation-direction:reverse;' : ''}">${CRANE_SVG}</div>`).join('');
   const sky = `<div class="sky" aria-hidden="true">${stars}${SCENE_SVG}${cranes}</div>`;
   const greet = `<div class="hello"><div class="k">${hello}</div><h3>Orizuru</h3><p>${line}</p></div>`;
   const acts = `<div class="acts"><button class="btn primary" data-new>＋ Nueva historia</button><button class="btn surprise" data-spark="random">✦ Sorpréndeme</button></div>`;
@@ -814,21 +887,20 @@ function renderHome() {
     sizeSky(); return;
   }
   const chapters = live().reduce((a, s) => a + s.messages.filter(m => m.role === 'assistant' && txt(m).trim()).length, 0);
-  const allWords = live().reduce((a, s) => a + storyWords(s), 0);
   const top = list.find(s => s.messages.length) || list[0];
   const rest = list.filter(s => s !== top);
   const resume = `<button class="sheet resume" data-open="${top.id}"><div class="k">Sigue donde lo dejaste</div>
     <div class="t">${esc(top.title)}</div>${preview(top, 320) ? `<div class="q">${esc(preview(top, 320))}</div>` : '<div class="q">Aún sin capítulos: el Cuaderno te espera.</div>'}
-    <div class="go"><span>${ago(top.updated)} · ${storyWords(top).toLocaleString()} palabras</span><b>Continuar →</b></div></button>`;
+    <div class="go"><span>${ago(top.updated)}</span><b>Continuar →</b></div></button>`;
   const cranesN = Math.min(chapters, 1000);
   const senba = `<div class="senbazuru"><div class="n">${chapters.toLocaleString()}</div>
-    <div class="l">${chapters === 1 ? 'grulla doblada' : 'grullas dobladas'} de mil · ${allWords.toLocaleString()} palabras escritas<br><i>Dicen que quien dobla mil grullas cumple un deseo.</i></div>
+    <div class="l">${chapters === 1 ? 'grulla doblada' : 'grullas dobladas'} de mil: una por cada capítulo<br><i>Dicen que quien dobla mil grullas cumple un deseo.</i></div>
     <div class="bar"><span style="width:${Math.max(1.5, cranesN / 10)}%"></span></div></div>`;
   const shelf = rest.length ? `<div class="shelf-h"><h4>Tu estantería</h4><span>${list.length} historias</span></div><div class="shelf">${rest.map(s =>
     `<button class="sheet" data-open="${s.id}"><div class="t">${esc(s.title)}</div>
-      <div class="d">${ago(s.updated)} · ${storyWords(s).toLocaleString()} palabras</div>
+      <div class="d">${ago(s.updated)}</div>
       <div class="p">${esc(preview(s, 200) || ((s.bible || '').trim() ? 'Cuaderno listo; aún sin capítulos.' : 'Aún sin capítulos.'))}</div></button>`).join('')}</div>` : '';
-  chatInner.innerHTML = `<div class="home">${sky}${greet}${resume}${acts}${senba}${shelf}</div>`;
+  chatInner.innerHTML = `<div class="home">${sky}${greet}<div class="hgrid">${resume}<div class="side">${acts}${senba}</div></div>${shelf}</div>`;
   sizeSky();
 }
 // las grullas cruzan todo el ancho del cielo
@@ -859,7 +931,7 @@ function createStory(idea) {
 
 function render() {
   if (view === 'home') return renderHome();
-  document.body.classList.remove('home');
+  document.body.classList.remove('on-home');
   const st = cur();
   $('#titleText').textContent = st.title;
   $('#titleSub').textContent = (state.settings.model || 'sin servidor configurado') + (sbUser ? ' · ☁ sincronizado' : '');
@@ -1057,13 +1129,19 @@ async function generate({ regenerate = false, extend = false, extra = null } = {
     const lastIdea = [...history].reverse().find(x => x.role === 'user');
     const wantsShort = !extend && lastIdea && /\b(cort[oa]|breve)\b/i.test(txt(lastIdea));
     const target = extend ? words(m.swipes[m.sel]) + 1200 : (+s.minWords || 0);
+    // alargado en silencio: si el modelo no puede seguir, la respuesta se queda como está
     for (let pass = 0; target && !wantsShort && pass < 4 && words(m.swipes[m.sel]) < target; pass++) {
-      setStatus(`✒ Alargando la escena… ${words(m.swipes[m.sel]).toLocaleString()} / ${target.toLocaleString()} palabras`);
       const partial = { role: 'assistant', swipes: [m.swipes[m.sel]], sel: 0 };
       const c = buildContext(st, [...history, ...prefix, partial], CONTINUE_SAME);
-      const before = words(m.swipes[m.sel]);
+      const before = words(m.swipes[m.sel]), kept = m.swipes[m.sel];
       joinGap();
-      await callModel(c.system, c.messages, { signal: controller.signal, onToken });
+      try { await callModel(c.system, c.messages, { signal: controller.signal, onToken }); }
+      catch (e) {
+        if (e.name === 'AbortError') throw e;
+        m.swipes[m.sel] = kept; // quitar el espacio agregado y dejarla normal
+        if (extend) toast('Esta vez no se pudo alargar; la respuesta queda como estaba.', 4000);
+        break;
+      }
       if (words(m.swipes[m.sel]) - before < 80) break;
     }
   } catch (e) {
@@ -1177,7 +1255,7 @@ async function renderStories() {
   $('#storyList').innerHTML = list.map(s => `
     <div class="story${s.id === state.currentId ? ' active' : ''}" data-id="${s.id}">
       <div class="meta"><div class="t">${esc(s.title)}</div>
-      <div class="d">${new Date(s.updated).toLocaleDateString()} · ${s.messages.length} mensajes · ${s.messages.reduce((a, m) => a + words(txt(m)), 0).toLocaleString()} palabras</div></div>
+      <div class="d">${ago(s.updated)}</div></div>
       <button data-sact="rename" title="Renombrar">✎</button>
       <button data-sact="delete" title="Borrar">🗑</button>
     </div>`).join('');
