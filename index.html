@@ -204,6 +204,109 @@ input:focus,select:focus,textarea.f:focus{border-color:var(--rose)}
 [data-theme="light"] #login .lmsg.err{color:#b3261e}
 #login .lnk{background:none;border:0;color:var(--muted);font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:2px;cursor:pointer}
 #login .lnk:hover{color:var(--rose)}
+/* página principal */
+body.home footer,body.home #btnBible,body.home #btnHome{display:none}
+body.home .title{cursor:default}
+.home{max-width:680px;margin:0 auto;padding:2vh 0 40px}
+.home>*{animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+.home>*:nth-child(2){animation-delay:.07s}.home>*:nth-child(3){animation-delay:.14s}
+.home>*:nth-child(4){animation-delay:.21s}.home>*:nth-child(5){animation-delay:.28s}.home>*:nth-child(6){animation-delay:.35s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+/* escena de la portada: de noche faro encendido, luna y estrellas; de día sol y nubes */
+.sky{position:relative;height:clamp(230px,42vw,300px);margin:0 -22px;overflow:hidden;
+  --k1:#fdf0e6;--k2:#f3cdbc;--k3:#d9a08c;            /* grullas */
+  --sea1:#7a2647;--sea2:#9c4f62;--rock1:#3a1d33;--rock2:#4a2440;--rock3:#2e1527;--rock4:#33182d;
+  --lamp:#fff4dc;--beam:rgba(255,232,196,.55);--glow:rgba(255,226,180,.55)}
+[data-theme="light"] .sky{--k1:#c4697d;--k2:#9c4f62;--k3:#7a2647;
+  --sea1:#d98f86;--sea2:#e9b3a2;--rock1:#a77c84;--rock2:#bf949a;--rock3:#8f6470;--rock4:#9a7078;
+  --lamp:#f6d6c8;--beam:transparent;--glow:transparent}
+.sky .scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sky .night,.sky .star{transition:opacity .8s}
+.sky .day{opacity:0;transition:opacity .8s}
+[data-theme="light"] .sky .night,[data-theme="light"] .sky .star{opacity:0}
+[data-theme="light"] .sky .day{opacity:1}
+.sky .star{position:absolute;width:2px;height:2px;border-radius:50%;background:#f6dccd;box-shadow:0 0 6px #f6dccd;animation:twinkle 3.6s ease-in-out infinite}
+@keyframes twinkle{50%{opacity:.12}}
+/* faro: un solo haz que da la vuelta completa alrededor de la torre.
+   0% de frente (destello), 25% a la derecha, 50% de espaldas (detrás de la torre), 75% a la izquierda */
+.sky .beamR,.sky .beamL{transform-box:view-box;transform-origin:300px 91px;animation:beamR 9s linear infinite}
+.sky .beamL{animation-name:beamL}
+@keyframes beamR{
+  0%{transform:scale(0,2.2);opacity:1}6%{transform:scale(.38,1.7);opacity:1}12.5%{transform:scale(.71,1.3);opacity:.95}
+  25%{transform:scale(1,1);opacity:.85}37.5%{transform:scale(.71,.85);opacity:.5}44%{transform:scale(.38,.75);opacity:.3}
+  50%,100%{transform:scale(0,.7);opacity:0}}
+@keyframes beamL{
+  0%,50%{transform:scale(0,.7);opacity:0}56%{transform:scale(.38,.75);opacity:.3}62.5%{transform:scale(.71,.85);opacity:.5}
+  75%{transform:scale(1,1);opacity:.85}87.5%{transform:scale(.71,1.3);opacity:.95}94%{transform:scale(.38,1.7);opacity:1}
+  100%{transform:scale(0,2.2);opacity:1}}
+/* la lámpara destella cuando el haz apunta hacia ti y se apaga cuando queda de espaldas */
+.sky .lampglow{animation:glow 9s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes glow{0%,100%{opacity:1;transform:scale(2.1)}8%,92%{opacity:.9;transform:scale(1.25)}25%,75%{opacity:.6;transform:scale(1)}50%{opacity:.15;transform:scale(.7)}}
+.sky .flash{animation:flash 9s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes flash{0%,100%{opacity:.85}5%,95%{opacity:0}}
+.sky .rays{transform-box:fill-box;transform-origin:center;animation:spin 40s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sky .cloud{animation:drift linear infinite}
+@keyframes drift{from{transform:translateX(-160px)}to{transform:translateX(760px)}}
+/* grullas */
+.sky .crane{position:absolute;left:0;animation:fly linear infinite;will-change:transform}
+.sky .crane svg{display:block;width:100%;height:auto;animation:flap 1.6s ease-in-out infinite;transform-origin:50% 60%}
+.sky .crane.back svg{scale:-1 1}
+.sky .crane .k1{fill:var(--k1)}.sky .crane .k2{fill:var(--k2)}.sky .crane .k3{fill:var(--k3)}
+@keyframes fly{0%{transform:translate(-70px,0)}50%{transform:translate(calc(var(--w) / 2),var(--bob))}100%{transform:translate(calc(var(--w) + 70px),0)}}
+@keyframes flap{50%{transform:scaleY(.6) translateY(3px)}}
+.hello{text-align:center;margin-top:10px;position:relative}
+.hello .k{font-family:var(--display);font-style:italic;font-weight:600;font-size:20px;line-height:1.25;color:var(--rose);max-width:420px;margin:0 auto}
+.hello h3{font-family:var(--display);font-style:italic;font-weight:600;font-size:clamp(36px,9vw,50px);line-height:1.02;margin:8px 0 6px;color:var(--ink)}
+.hello p{font-family:var(--display);font-style:italic;font-size:18.5px;line-height:1.4;color:var(--ink2);margin:0 auto;max-width:440px}
+/* hoja: tarjeta de papel con la esquina doblada */
+.sheet{position:relative;display:block;width:100%;text-align:left;color:var(--ink);border:1px solid var(--line);border-radius:6px 22px 6px 6px;
+  background:linear-gradient(160deg,var(--card2),var(--card));box-shadow:0 18px 40px var(--shadow),inset 0 1px 0 rgba(255,255,255,.04);
+  transition:transform .25s cubic-bezier(.2,.8,.2,1),border-color .2s}
+.sheet::after{content:"";position:absolute;top:-1px;right:-1px;width:26px;height:26px;border-radius:0 22px 0 6px;
+  background:linear-gradient(225deg,var(--bg) 50%,var(--line2) 50%,var(--soft));opacity:.9}
+.sheet:hover{border-color:var(--line2);transform:translateY(-2px) rotate(-.3deg)}
+.sheet:active{transform:scale(.99)}
+.resume{margin:30px 0 0;padding:20px 22px 18px}
+.resume .k{font-size:10px;font-weight:600;letter-spacing:.26em;text-transform:uppercase;color:var(--rose)}
+.resume .t{font-family:var(--display);font-style:italic;font-weight:600;font-size:30px;line-height:1.08;margin:6px 26px 10px 0}
+.resume .q{position:relative;font-family:var(--serif);font-style:italic;font-size:15.5px;line-height:1.7;color:var(--ink2);
+  padding-left:16px;border-left:2px solid var(--rose);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.resume .go{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:12px;color:var(--muted);letter-spacing:.04em}
+.resume .go{gap:10px}
+.resume .go b{white-space:nowrap;font-family:var(--display);font-style:italic;font-size:19px;font-weight:600;color:var(--rose);letter-spacing:0}
+.acts{display:grid;grid-template-columns:1.5fr 1fr;gap:10px;margin-top:16px}
+.acts .btn{padding:14px 10px;font-size:15px;border-radius:18px}
+.acts .btn.surprise{font-family:var(--display);font-style:italic;font-size:18px;color:var(--rose)}
+/* mil grullas */
+.senbazuru{margin-top:26px;padding:16px 18px;border-radius:18px;border:1px dashed var(--line2);display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center}
+.senbazuru .n{grid-row:span 2;font-family:var(--display);font-weight:600;font-size:40px;line-height:1;color:var(--rose)}
+.senbazuru .l{font-size:13px;color:var(--ink2);line-height:1.45}
+.senbazuru .l i{color:var(--muted)}
+.senbazuru .bar{height:4px;border-radius:4px;background:var(--soft);overflow:hidden}
+.senbazuru .bar span{display:block;height:100%;background:linear-gradient(90deg,var(--rose2,#c98471),var(--rose));border-radius:4px}
+.shelf-h{display:flex;align-items:baseline;justify-content:space-between;margin:34px 2px 12px}
+.shelf-h h4{font-family:var(--display);font-style:italic;font-weight:600;font-size:25px;margin:0;color:var(--ink)}
+.shelf-h span{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.shelf .sheet{padding:15px 16px 14px}
+.shelf .sheet:nth-child(3n+1){transform:rotate(-.35deg)}.shelf .sheet:nth-child(3n+2){transform:rotate(.3deg)}
+.shelf .sheet:hover{transform:translateY(-3px) rotate(0)}
+.shelf .t{font-family:var(--display);font-style:italic;font-weight:600;font-size:21px;line-height:1.15;margin-right:22px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shelf .d{font-size:11px;letter-spacing:.05em;color:var(--muted);margin-top:3px}
+.shelf .p{font-family:var(--serif);font-size:14px;line-height:1.55;color:var(--ink2);margin-top:8px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* sin historias: chispas */
+.first{margin-top:28px;text-align:center}
+.first h4{font-family:var(--display);font-style:italic;font-weight:600;font-size:24px;margin:0 0 4px;color:var(--ink)}
+.first p{font-size:13.5px;color:var(--muted);margin:0 0 14px}
+.sparks{display:grid;gap:9px}
+.spark{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:13px 15px;border-radius:16px;border:1px solid var(--line);
+  background:var(--soft);color:var(--ink2);font-family:var(--display);font-style:italic;font-size:17.5px;line-height:1.35;transition:border-color .15s,transform .15s}
+.spark:hover{border-color:var(--line2);transform:translateX(3px)}
+.spark em{font-style:normal;color:var(--rose);flex:none}
+@media (prefers-reduced-motion:reduce){.home>*,.sky *{animation:none!important}.sky .crane{display:none}}
 @media (min-width:900px){.msg.ai .body{font-size:19px}}
 @media (max-width:380px){#btnContinue{padding:0 9px;font-size:15px}.icon{width:36px;height:36px}}
 </style>
@@ -212,6 +315,7 @@ input:focus,select:focus,textarea.f:focus{border-color:var(--rose)}
 
 <header>
   <button class="icon" id="btnStories" title="Historias">☰</button>
+  <button class="icon" id="btnHome" title="Página principal">⌂</button>
   <div class="title" id="title" title="Toca para renombrar"><span id="titleText">Historia</span><small id="titleSub"></small></div>
   <div class="pill">
     <button class="icon" id="btnTheme" title="Modo claro / oscuro">☾</button>
@@ -366,6 +470,19 @@ LUGAR / ÉPOCA
 <div class="toast" id="toast"></div>
 
 <script>
+// Si algo falla al arrancar, mostrarlo en pantalla en vez de quedarse en blanco
+window.addEventListener('error', e => {
+  const t = document.getElementById('toast'); if (!t) return;
+  t.textContent = '⚠️ Error: ' + (e.message || e) + (e.lineno ? ' (línea ' + e.lineno + ')' : '');
+  t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 15000);
+});
+window.addEventListener('unhandledrejection', e => {
+  const t = document.getElementById('toast'); if (!t) return;
+  t.textContent = '⚠️ Error: ' + ((e.reason && e.reason.message) || e.reason);
+  t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 15000);
+});
+</script>
+<script>
 (() => {
 'use strict';
 
@@ -498,9 +615,11 @@ const idb = (() => {
   let p;
   const open = () => p || (p = new Promise((res, rej) => {
     const r = indexedDB.open('historias-ia', 1);
+    const timer = setTimeout(() => rej(new Error('El almacenamiento del navegador no respondió')), 5000);
     r.onupgradeneeded = () => r.result.createObjectStore('kv');
-    r.onsuccess = () => res(r.result);
-    r.onerror = () => rej(r.error);
+    r.onsuccess = () => { clearTimeout(timer); res(r.result); };
+    r.onerror = () => { clearTimeout(timer); rej(r.error); };
+    r.onblocked = () => { clearTimeout(timer); rej(new Error('Cierra las otras pestañas de Orizuru y recarga')); };
   }));
   return {
     async get(k) {
@@ -579,7 +698,168 @@ applyTheme(document.documentElement.getAttribute('data-theme') || 'dark');
 const chat = $('#chat'), chatInner = $('#chatInner');
 function lastAiIndex() { const m = cur().messages; return m.length && m[m.length - 1].role === 'assistant' ? m.length - 1 : -1; }
 
+// Vista actual: 'home' (página principal) o 'story' (una historia abierta)
+let view = 'home', homeSig = '';
+function storyWords(s) { return s.messages.reduce((a, m) => a + words(txt(m)), 0); }
+// grulla de papel del logo (los colores cambian con el modo claro/oscuro)
+const CRANE_SVG = '<svg viewBox="48 44 186 148" aria-hidden="true"><path class="k1" d="M140 147 L72 58 L118 152 Z"/><path class="k2" d="M72 58 L118 152 L102 152 Z"/><path class="k2" d="M140 147 L214 48 L162 152 Z"/><path class="k3" d="M214 48 L162 152 L180 152 Z"/><path class="k1" d="M104 166 L114 160 L66 112 Z"/><path class="k3" d="M66 112 L52 120 L64 122 Z"/><path class="k2" d="M176 162 L186 157 L228 116 Z"/><path class="k1" d="M104 166 L140 144 L176 162 Z"/><path class="k3" d="M104 166 L176 162 L140 188 Z"/></svg>';
+function zigzag(y1, y2, step, x0, x1) { let d = `M${x0} ${y2}`; for (let x = x0, up = true; x <= x1; x += step, up = !up) d += ` L${x} ${up ? y1 : y2}`; return d + ` L${x1} ${y2 + 14} L${x0} ${y2 + 14} Z`; }
+// faro de origami a lo ancho: sin haces ni luna pintados; las luces se animan aparte
+const SCENE_SVG = `<svg class="scene" viewBox="0 0 600 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="bmR" x1="300" y1="0" x2="600" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" style="stop-color:var(--beam)"/><stop offset="1" style="stop-color:var(--beam);stop-opacity:0"/></linearGradient>
+    <linearGradient id="bmL" x1="300" y1="0" x2="0" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" style="stop-color:var(--beam)"/><stop offset="1" style="stop-color:var(--beam);stop-opacity:0"/></linearGradient>
+    <radialGradient id="lg"><stop offset="0" style="stop-color:var(--glow)"/><stop offset="1" style="stop-color:var(--glow);stop-opacity:0"/></radialGradient>
+    <radialGradient id="sunG"><stop offset=".55" stop-color="#f4b98f"/><stop offset="1" stop-color="#f4b98f" stop-opacity="0"/></radialGradient>
+    <mask id="moonM"><circle cx="160" cy="44" r="15" fill="#fff"/><circle cx="167" cy="39" r="13" fill="#000"/></mask>
+  </defs>
+  <g class="night">
+    <circle cx="160" cy="44" r="15" fill="#f6dccd" mask="url(#moonM)"/>
+    <path class="beamL" d="M300 91 L0 50 L0 132 Z" fill="url(#bmL)"/>
+    <path class="beamR" d="M300 91 L600 50 L600 132 Z" fill="url(#bmR)"/>
+    <circle class="lampglow" cx="300" cy="91" r="30" fill="url(#lg)"/>
+  </g>
+  <g class="day">
+    <circle cx="440" cy="58" r="44" fill="url(#sunG)" opacity=".55"/>
+    <g class="rays" stroke="#e9a27c" stroke-width="2" stroke-linecap="round" opacity=".7">
+      ${Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6, c = Math.cos(a), s = Math.sin(a); return `<line x1="${(440 + c * 27).toFixed(1)}" y1="${(58 + s * 27).toFixed(1)}" x2="${(440 + c * 35).toFixed(1)}" y2="${(58 + s * 35).toFixed(1)}"/>`; }).join('')}
+    </g>
+    <circle cx="440" cy="58" r="20" fill="#f2a679"/>
+    <g fill="#fff" opacity=".85">
+      <path class="cloud" style="animation-duration:95s;animation-delay:-30s" d="M0 70 h56 a12 12 0 0 0 -12 -14 a16 16 0 0 0 -28 -4 a11 11 0 0 0 -16 18 Z"/>
+      <path class="cloud" style="animation-duration:130s;animation-delay:-90s" d="M0 128 h44 a10 10 0 0 0 -10 -11 a13 13 0 0 0 -22 -3 a9 9 0 0 0 -12 14 Z"/>
+      <path class="cloud" style="animation-duration:110s;animation-delay:-5s" d="M0 30 h38 a9 9 0 0 0 -9 -10 a12 12 0 0 0 -19 -2 a8 8 0 0 0 -10 12 Z"/>
+    </g>
+  </g>
+  <path d="${zigzag(224, 236, 20, -10, 610)}" style="fill:var(--sea1)"/>
+  <path d="${zigzag(242, 252, 18, -10, 610)}" style="fill:var(--sea2)"/>
+  <g transform="translate(150 0)">
+    <path d="M104 238 L126 198 L150 214 Z" style="fill:var(--rock1)"/><path d="M126 198 L176 194 L150 214 Z" style="fill:var(--rock2)"/>
+    <path d="M176 194 L216 238 L150 214 Z" style="fill:var(--rock3)"/><path d="M104 238 L150 214 L216 238 Z" style="fill:var(--rock4)"/>
+    <path d="M132 196 L150 196 L150 106 L140 106 Z" fill="#f3cdbc"/><path d="M150 196 L168 196 L160 106 L150 106 Z" fill="#d9a08c"/>
+    <path d="M137.7 132 L150 132 L150 144 L136.6 144 Z" fill="#c4697d"/><path d="M150 132 L162.3 132 L163.4 144 L150 144 Z" fill="#9c4f62"/>
+    <path d="M134.7 166 L150 166 L150 178 L133.6 178 Z" fill="#c4697d"/><path d="M150 166 L165.3 166 L166.4 178 L150 178 Z" fill="#9c4f62"/>
+    <path d="M140 106 L150 150 L160 106 M150 150 L132 196 M150 150 L168 196" fill="none" stroke="#b0705f" stroke-width="1" opacity=".6"/>
+    <rect x="134" y="100" width="32" height="7" rx="2" fill="#7a2647"/>
+    <rect x="141" y="82" width="18" height="18" style="fill:var(--lamp)"/>
+    <path d="M141 82 H159 V100 H141 Z M150 82 V100" fill="none" stroke="#7a2647" stroke-width="2"/>
+    <path d="M137 82 L150 66 L150 82 Z" fill="#9c4f62"/><path d="M150 66 L163 82 L150 82 Z" fill="#7a2647"/>
+    <circle cx="150" cy="64" r="2.5" fill="#7a2647"/>
+  </g>
+  <g class="night"><circle class="flash" cx="300" cy="91" r="22" fill="url(#lg)"/></g>
+</svg>`;
+// grullas: [ancho, altura, duración, retraso, oscilación, hacia atrás]
+const FLOCK = [[34, 34, 24, 0, -26, 0], [22, 70, 31, 6, 18, 0], [18, 22, 38, 15, -14, 1], [28, 120, 27, 18, -30, 0],
+  [15, 98, 44, 4, 12, 1], [24, 150, 35, 27, -18, 1], [13, 48, 50, 33, 10, 0], [20, 176, 41, 12, -22, 0]];
+const SPARKS = [
+  'Dos desconocidas comparten paraguas en una parada de autobús… y el autobús nunca llega.',
+  'Mi peor enemiga de la universidad es ahora mi jefa. Y recuerda todo.',
+  'Una boda, un vestido equivocado y la única persona que se ríe de verdad.',
+  'Heredo una librería vieja; la inquilina del segundo piso no piensa irse.',
+  'Un viaje en carretera con mi ex porque nadie más tiene auto.',
+  'Encuentro cartas sin enviar escondidas en un libro de segunda mano.',
+  'La vecina toca el violín a las 3 a. m. Hoy por fin voy a quejarme.',
+  'Me inscriben por error en un concurso de cocina. En pareja.',
+  'Un apagón en el edificio y alguien toca mi puerta con una vela.',
+  'Mi mejor amiga me pide fingir ser su novia en la cena familiar.',
+  'Una tormenta nos deja atrapadas en una cabaña con una sola cama.'
+];
+function pick(arr, n) { return arr.slice().sort(() => Math.random() - .5).slice(0, n); }
+function ago(t) {
+  const m = Math.round((Date.now() - t) / 60000);
+  if (m < 1) return 'hace un momento'; if (m < 60) return `hace ${m} min`;
+  const h = Math.round(m / 60); if (h < 24) return `hace ${h} h`;
+  const d = Math.round(h / 24); if (d === 1) return 'ayer'; if (d < 30) return `hace ${d} días`;
+  return new Date(t).toLocaleDateString();
+}
+function preview(s, n) {
+  const lastAi = [...s.messages].reverse().find(m => m.role === 'assistant' && txt(m).trim());
+  if (!lastAi) return '';
+  return '…' + txt(lastAi).replace(/[*_#]/g, '').replace(/\s+/g, ' ').trim().slice(-n).replace(/^\S*\s/, '');
+}
+function renderHome() {
+  document.body.classList.add('home');
+  $('#titleText').textContent = 'Orizuru';
+  $('#titleSub').textContent = sbUser ? '☁ sincronizado' : (state.settings.model ? '' : 'sin servidor configurado');
+  const list = live().filter(s => s.messages.length || (s.bible || '').trim() || !DEFAULT_TITLES.includes(s.title.trim().toLowerCase()))
+    .sort((a, b) => b.updated - a.updated);
+  // no redibujar (ni repetir animaciones) si nada cambió
+  const sig = list.map(s => s.id + s.updated + s.title).join('|') + document.documentElement.dataset.theme;
+  if (sig === homeSig && chatInner.querySelector('.home')) return;
+  homeSig = sig;
+  const h = new Date().getHours();
+  const any = a => a[Math.floor(Math.random() * a.length)];
+  const hello = any(h < 6
+    ? ['¿Otra vez sin dormir a esta hora? Me encanta.', 'Shh… el mundo duerme y tú escribiendo.', 'Las mejores escenas salen de madrugada, ¿o no?', 'Ok, un capítulo más y a dormir. Bueno, dos.']
+    : h < 12
+    ? ['¡Buenos días! ¿Café y capítulo?', '¡Arriba, que hay drama pendiente!', '¡Hola, hola! Qué bueno verte por aquí.', 'Mañana tranquila… perfecta para escribir.']
+    : h < 19
+    ? ['¡Buenas tardes! ¿Seguimos con el chisme?', '¡Volviste! Ya te estaba extrañando.', '¿Un capítulo para alegrar la tarde?', 'Ey, ¿en qué nos quedamos?']
+    : ['¡Buenas noches! ¿Un capítulo antes de dormir?', 'Llegó la mejor hora para escribir.', 'Noche perfecta para un poquito de drama.', '¡Hola de nuevo! La Atalaya ya prendió la luz.']);
+  const line = any(list.length
+    ? ['Tus personajes ya te estaban esperando… y no muy pacientes.', 'Te dejé la luz prendida justo donde te quedaste.', '¿En qué íbamos? Ah, sí… en lo bueno.', 'Esa escena no se va a escribir sola, ¿eh?']
+    : ['Cuéntame una idea, aunque sea una locura.', 'Tú pones la idea; yo me encargo del resto.', 'Hoja en blanco, cero presión. ¿Empezamos?']);
+  // cielo: estrellas (solo de noche), faro, y una bandada de grullas
+  let stars = '';
+  for (let i = 0; i < 34; i++) stars += `<i class="star" style="left:${(Math.random() * 100).toFixed(1)}%;top:${(Math.random() * 62).toFixed(1)}%;animation-delay:${(Math.random() * 3.6).toFixed(2)}s;transform:scale(${(.6 + Math.random() * .8).toFixed(2)})"></i>`;
+  const cranes = FLOCK.map(([w, top, dur, delay, bob, back]) =>
+    `<div class="crane${back ? ' back' : ''}" style="width:${w}px;top:${top}px;--bob:${bob}px;animation-duration:${dur}s;animation-delay:-${delay}s;${back ? 'animation-direction:reverse;' : ''}">${CRANE_SVG}</div>`).join('');
+  const sky = `<div class="sky" aria-hidden="true">${stars}${SCENE_SVG}${cranes}</div>`;
+  const greet = `<div class="hello"><div class="k">${hello}</div><h3>Orizuru</h3><p>${line}</p></div>`;
+  const acts = `<div class="acts"><button class="btn primary" data-new>＋ Nueva historia</button><button class="btn surprise" data-spark="random">✦ Sorpréndeme</button></div>`;
+  if (!list.length) {
+    const sparks = pick(SPARKS, 3).map(t => `<button class="spark" data-spark="${esc(t)}"><em>❧</em><span>${esc(t)}</span></button>`).join('');
+    chatInner.innerHTML = `<div class="home">${sky}${greet}${acts}
+      <div class="first"><h4>Tu primera grulla</h4><p>Toca una chispa para empezar con esa idea, o escribe la tuya.</p><div class="sparks">${sparks}</div></div></div>`;
+    sizeSky(); return;
+  }
+  const chapters = live().reduce((a, s) => a + s.messages.filter(m => m.role === 'assistant' && txt(m).trim()).length, 0);
+  const allWords = live().reduce((a, s) => a + storyWords(s), 0);
+  const top = list.find(s => s.messages.length) || list[0];
+  const rest = list.filter(s => s !== top);
+  const resume = `<button class="sheet resume" data-open="${top.id}"><div class="k">Sigue donde lo dejaste</div>
+    <div class="t">${esc(top.title)}</div>${preview(top, 320) ? `<div class="q">${esc(preview(top, 320))}</div>` : '<div class="q">Aún sin capítulos: el Cuaderno te espera.</div>'}
+    <div class="go"><span>${ago(top.updated)} · ${storyWords(top).toLocaleString()} palabras</span><b>Continuar →</b></div></button>`;
+  const cranesN = Math.min(chapters, 1000);
+  const senba = `<div class="senbazuru"><div class="n">${chapters.toLocaleString()}</div>
+    <div class="l">${chapters === 1 ? 'grulla doblada' : 'grullas dobladas'} de mil · ${allWords.toLocaleString()} palabras escritas<br><i>Dicen que quien dobla mil grullas cumple un deseo.</i></div>
+    <div class="bar"><span style="width:${Math.max(1.5, cranesN / 10)}%"></span></div></div>`;
+  const shelf = rest.length ? `<div class="shelf-h"><h4>Tu estantería</h4><span>${list.length} historias</span></div><div class="shelf">${rest.map(s =>
+    `<button class="sheet" data-open="${s.id}"><div class="t">${esc(s.title)}</div>
+      <div class="d">${ago(s.updated)} · ${storyWords(s).toLocaleString()} palabras</div>
+      <div class="p">${esc(preview(s, 200) || ((s.bible || '').trim() ? 'Cuaderno listo; aún sin capítulos.' : 'Aún sin capítulos.'))}</div></button>`).join('')}</div>` : '';
+  chatInner.innerHTML = `<div class="home">${sky}${greet}${resume}${acts}${senba}${shelf}</div>`;
+  sizeSky();
+}
+// las grullas cruzan todo el ancho del cielo
+function sizeSky() { const s = chatInner.querySelector('.sky'); if (s) s.style.setProperty('--w', s.offsetWidth + 'px'); }
+window.addEventListener('resize', sizeSky);
+function openStory(id) {
+  if (busy && id !== state.currentId) return toast('Espera a que termine la respuesta');
+  state.currentId = id; view = 'story'; persistSoon();
+  if (!history.state || !history.state.story) history.pushState({ story: true }, '');
+  render(); scrollBottom(false);
+}
+function goHome() {
+  if (view === 'home') return;
+  view = 'home'; closeAll(); chat.scrollTop = 0;
+  if (history.state && history.state.story) history.back();
+}
+window.addEventListener('popstate', () => { if (view === 'story') { view = 'home'; closeAll(); chat.scrollTop = 0; } });
+function createStory(idea) {
+  if (busy) return toast('Espera a que termine la respuesta');
+  const st = newStory('Nueva historia'); // el título se genera solo con la primera respuesta
+  state.stories.push(st); save(st);
+  openStory(st.id); fillBible();
+  if (idea) { // chispa: la idea queda escrita abajo, lista para editar o enviar
+    const inp = $('#input'); inp.value = idea; inp.dispatchEvent(new Event('input')); inp.focus();
+    toast('Ajusta la idea si quieres y toca ✒ · el Cuaderno está en ✦', 4000);
+  } else openDrawer('#drawerBible');
+}
+
 function render() {
+  if (view === 'home') return renderHome();
+  document.body.classList.remove('home');
   const st = cur();
   $('#titleText').textContent = st.title;
   $('#titleSub').textContent = (state.settings.model || 'sin servidor configurado') + (sbUser ? ' · ☁ sincronizado' : '');
@@ -610,11 +890,18 @@ function render() {
 }
 
 function nearBottom() { return chat.scrollHeight - chat.scrollTop - chat.clientHeight < 140; }
-function scrollBottom(smooth) { chat.scrollTo({ top: chat.scrollHeight, behavior: smooth ? 'smooth' : 'auto' }); }
+function scrollBottom(smooth) { if (view === 'home') { chat.scrollTop = 0; return; } chat.scrollTo({ top: chat.scrollHeight, behavior: smooth ? 'smooth' : 'auto' }); }
 chat.addEventListener('scroll', () => $('#toBottom').classList.toggle('show', !nearBottom()));
 $('#toBottom').onclick = () => scrollBottom(true);
 
 chatInner.addEventListener('click', async e => {
+  const h = e.target.closest('[data-open],[data-new],[data-spark]');
+  if (h) {
+    if (h.dataset.open) openStory(h.dataset.open);
+    else if (h.dataset.spark) createStory(h.dataset.spark === 'random' ? pick(SPARKS, 1)[0] : h.dataset.spark);
+    else createStory();
+    return;
+  }
   const b = e.target.closest('button[data-act]'); if (!b) return;
   const st = cur(), i = +b.dataset.i, m = st.messages[i]; if (!m) return;
   switch (b.dataset.act) {
@@ -914,18 +1201,16 @@ $('#storyList').addEventListener('click', e => {
     if (!confirm(`¿Borrar "${st.title}" para siempre? (Exporta una copia antes si quieres conservarla)`)) return;
     const i = state.stories.indexOf(st);
     state.stories[i] = { id: st.id, deleted: true, title: '', messages: [], updated: Date.now() };
+    if (st.id === state.currentId) view = 'home';
     ensureCurrent(); persistSoon(); renderStories(); render(); return;
   }
-  if (busy) return toast('Espera a que termine la respuesta');
-  state.currentId = st.id; persistSoon(); closeAll(); scrollBottom(false);
+  if (busy && st.id !== state.currentId) return toast('Espera a que termine la respuesta');
+  closeAll(); openStory(st.id);
 });
 $('#btnStories').onclick = () => { renderStories(); openDrawer('#drawerStories'); };
-$('#btnNewStory').onclick = () => {
-  if (busy) return toast('Espera a que termine la respuesta');
-  const st = newStory('Nueva historia'); // el título se genera solo con la primera respuesta
-  state.stories.push(st); state.currentId = st.id; save(st); closeAll(); fillBible(); openDrawer('#drawerBible');
-};
-$('#title').onclick = () => { const st = cur(); const t = prompt('Título de la historia', st.title); if (t && t.trim()) { st.title = t.trim(); st.titleManual = true; save(); render(); } };
+$('#btnHome').onclick = goHome;
+$('#btnNewStory').onclick = () => { closeAll(); createStory(); };
+$('#title').onclick = () => { if (view === 'home') return; const st = cur(); const t = prompt('Título de la historia', st.title); if (t && t.trim()) { st.title = t.trim(); st.titleManual = true; save(); render(); } };
 
 $('#btnExportTxt').onclick = () => {
   const st = cur();
@@ -1249,8 +1534,12 @@ $('#btnContinue').onclick = continueStory;
   if (!saved) { // migrar desde la versión anterior (localStorage)
     try { const old = localStorage.getItem('historias-ia-v1'); if (old) saved = JSON.parse(old); } catch (_) {}
   }
-  state = normalize(saved);
-  ensureCurrent();
+  try { state = normalize(saved); ensureCurrent(); render(); }
+  catch (e) { // datos guardados dañados: arrancar limpio sin perderlos de la nube
+    console.error(e); toast('⚠️ No se pudieron abrir los datos de este navegador (' + e.message + '). No se borraron; avísame este mensaje.', 15000);
+    memoryOnly = true; // no sobrescribir lo guardado
+    state = normalize(null); ensureCurrent();
+  }
   await saveNow();
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) {}
   render(); scrollBottom(false);
