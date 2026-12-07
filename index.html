@@ -183,6 +183,15 @@ input:focus,select:focus,textarea.f:focus{border-color:var(--rose)}
   border:1px solid var(--line2);color:var(--ink);padding:11px 18px;border-radius:16px;z-index:60;max-width:92vw;font-size:14px;
   opacity:0;transition:opacity .2s;pointer-events:none;white-space:pre-wrap;box-shadow:0 10px 30px var(--shadow)}
 .toast.show{opacity:1}
+.toast.undo{display:flex;align-items:center;gap:14px;padding:8px 8px 8px 18px;white-space:nowrap}
+.toast.undo.show{pointer-events:auto}
+.toast button{border:none;border-radius:11px;min-height:36px;padding:0 14px;font:inherit;font-weight:600;cursor:pointer;
+  background:linear-gradient(135deg,#f4c0a8,#c98471);color:#2a0f1c}
+[data-theme="light"] .toast button{background:linear-gradient(135deg,#c9725a,#8a2a50);color:#fff}
+.ic{width:1.15em;height:1.15em;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.icon .ic{width:19px;height:19px;vertical-align:middle}
+.title small .ic{width:1.35em;height:1.35em;vertical-align:-.38em;margin-right:4px}
+.syncline .ic{margin-right:5px}
 /* pantalla de entrada */
 #login{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;overflow-y:auto;
   background:
@@ -352,7 +361,7 @@ body.on-home .title{cursor:default}
   <button class="icon" id="btnHome" title="Página principal">⌂</button>
   <div class="title" id="title" title="Toca para renombrar"><span id="titleText">Historia</span><small id="titleSub"></small></div>
   <div class="pill">
-    <button class="icon" id="btnTheme" title="Modo claro / oscuro">☾</button>
+    <button class="icon" id="btnTheme" title="Modo claro / oscuro"></button>
     <button class="icon" id="btnBible" title="Cuaderno de la historia y memoria">✦</button>
     <button class="icon" id="btnSettings" title="Servidor y ajustes">⚙&#xFE0E;</button>
   </div>
@@ -507,12 +516,12 @@ LUGAR / ÉPOCA
 // Si algo falla al arrancar, mostrarlo en pantalla en vez de quedarse en blanco
 window.addEventListener('error', e => {
   const t = document.getElementById('toast'); if (!t) return;
-  t.textContent = '⚠️ Error: ' + (e.message || e) + (e.lineno ? ' (línea ' + e.lineno + ')' : '');
+  t.textContent = 'Error: ' + (e.message || e) + (e.lineno ? ' (línea ' + e.lineno + ')' : '');
   t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 15000);
 });
 window.addEventListener('unhandledrejection', e => {
   const t = document.getElementById('toast'); if (!t) return;
-  t.textContent = '⚠️ Error: ' + ((e.reason && e.reason.message) || e.reason);
+  t.textContent = 'Error: ' + ((e.reason && e.reason.message) || e.reason);
   t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 15000);
 });
 </script>
@@ -677,10 +686,24 @@ function fmt(t) {
   return h.split(/\n+/).filter(p => p.trim()).map(p => '<p>' + p + '</p>').join('') || '<p></p>';
 }
 let toastTimer;
-function toast(msg, ms = 2600) {
-  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), ms);
+function toast(msg, ms = 2600, undo) {
+  const t = $('#toast'); t.textContent = msg; t.classList.toggle('undo', !!undo);
+  if (undo) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Deshacer';
+    b.onclick = () => { t.classList.remove('show', 'undo'); clearTimeout(toastTimer); undo(); };
+    t.appendChild(b);
+  }
+  t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show', 'undo'), undo ? 7000 : ms);
 }
+// íconos de línea propios (en vez de emojis), heredan el color del texto
+const IC = {
+  trash: '<path d="M4 7h16"/><path d="M9.5 7V5.3c0-.7.6-1.3 1.3-1.3h2.4c.7 0 1.3.6 1.3 1.3V7"/><path d="M6.2 7l.8 11.9c.1 1.2 1 2.1 2.2 2.1h5.6c1.2 0 2.1-.9 2.2-2.1L17.8 7"/><path d="M10 11v5.5M14 11v5.5"/>',
+  cloud: '<path d="M7.4 18.5h9.9a3.7 3.7 0 0 0 .5-7.4 5.6 5.6 0 0 0-10.7-1.6A4.5 4.5 0 0 0 7.4 18.5z"/>',
+  sun: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.1M12 19.1v2.1M2.8 12h2.1M19.1 12h2.1M5.5 5.5l1.5 1.5M17 17l1.5 1.5M5.5 18.5L7 17M17 7l1.5-1.5"/>',
+  moon: '<path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z"/>'
+};
+const icon = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
 function setStatus(s) { $('#status').textContent = s; }
 function download(name, content, type) {
   const a = document.createElement('a');
@@ -750,7 +773,7 @@ async function saveNow() {
   clearTimeout(persistTimer);
   if (memoryOnly || !state) return;
   try { await idb.set('state', state); }
-  catch (e) { toast('⚠️ No se pudo guardar: ' + e.message, 6000); }
+  catch (e) { toast('No se pudo guardar: ' + e.message, 6000); }
 }
 function persistSoon() { clearTimeout(persistTimer); persistTimer = setTimeout(saveNow, 400); schedulePush(); }
 function save(st) { const s = st || cur(); if (s) s.updated = Date.now(); persistSoon(); }
@@ -766,7 +789,7 @@ let busy = false, summarizing = false, controller = null;
 function applyTheme(t) {
   document.documentElement.setAttribute('data-theme', t);
   try { localStorage.setItem('hist-theme', t); } catch (e) {}
-  $('#btnTheme').textContent = t === 'light' ? '☾' : '☀';
+  $('#btnTheme').innerHTML = icon(t === 'light' ? 'moon' : 'sun');
   $('#btnTheme').title = t === 'light' ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro';
   $('#metaTheme').setAttribute('content', t === 'light' ? '#f5ece2' : '#120a10');
 }
@@ -1049,7 +1072,7 @@ function ago(t) {
 function renderHome() {
   document.body.classList.add('on-home');
   $('#titleText').textContent = 'Orizuru';
-  $('#titleSub').textContent = sbUser ? '☁ sincronizado' : (state.settings.model ? '' : 'sin servidor configurado');
+  $('#titleSub').innerHTML = sbUser ? icon('cloud') + 'sincronizado' : (state.settings.model ? '' : 'sin servidor configurado');
   const list = live().filter(s => s.messages.length || (s.bible || '').trim() || !DEFAULT_TITLES.includes(s.title.trim().toLowerCase()))
     .sort((a, b) => b.updated - a.updated);
   // no redibujar (ni repetir animaciones) si nada cambió
@@ -1116,7 +1139,7 @@ function render() {
   document.body.classList.remove('on-home');
   const st = cur();
   $('#titleText').textContent = st.title;
-  $('#titleSub').textContent = (state.settings.model || 'sin servidor configurado') + (sbUser ? ' · ☁ sincronizado' : '');
+  $('#titleSub').innerHTML = esc(state.settings.model || 'sin servidor configurado') + (sbUser ? ' · ' + icon('cloud') + 'sincronizado' : '');
   if (!st.messages.length) {
     chatInner.innerHTML = `<div class="empty"><img class="mascot" src="logo.svg" alt="Orizuru"><h3>${esc(st.title)}</h3>
       <p>Registra tu servidor en <b>⚙</b>, presenta a tus personajes en el <b>✦ Cuaderno</b> y escribe abajo la <b>idea</b> de la escena: una frase o un resumen detallado de lo que pasa.<br>La IA escribe el capítulo completo. Escribe <b>continúa</b> (o toca <b>Sigue</b>) y la IA decide qué pasa después.</p></div>`;
@@ -1134,7 +1157,7 @@ function render() {
       acts += `<button data-act="regen" data-i="${i}" title="Regenerar">↻</button>`;
       acts += `<button data-act="extend" data-i="${i}" title="Alargar esta respuesta">＋</button>`;
     }
-    acts += `<button data-act="del" data-i="${i}" title="Borrar">🗑</button>`;
+    acts += `<button data-act="del" data-i="${i}" title="Borrar">${icon('trash')}</button>`;
     if (isAi) acts += `<span class="wc">${words(txt(m)).toLocaleString()} palabras</span>`;
     if (m.summarized) acts += `<span class="tag" title="Ya está resumido en la memoria">en memoria</span>`;
     return `<div class="msg ${isAi ? 'ai' : 'user'}${m.summarized ? ' summ' : ''}" data-id="${m.id}">
@@ -1172,7 +1195,11 @@ chatInner.addEventListener('click', async e => {
     case 'extend': generate({ extend: true }); break;
     case 'del':
       if (busy) return toast('Espera a que termine la respuesta');
-      if (confirm('¿Borrar este mensaje?')) { st.messages.splice(i, 1); save(); render(); }
+      st.messages.splice(i, 1); save(st); render();
+      toast('Mensaje eliminado', 0, () => {
+        st.messages.splice(Math.min(i, st.messages.length), 0, m); save(st);
+        if (view === 'story' && cur() === st) render();
+      });
       break;
   }
 });
@@ -1444,16 +1471,16 @@ async function renderStories() {
       <div class="meta"><div class="t">${esc(s.title)}</div>
       <div class="d">${ago(s.updated)}</div></div>
       <button data-sact="rename" title="Renombrar">✎</button>
-      <button data-sact="delete" title="Borrar">🗑</button>
+      <button data-sact="delete" title="Borrar">${icon('trash')}</button>
     </div>`).join('');
-  let info = memoryOnly ? '⚠️ Este navegador no permite guardar: los cambios se perderán al cerrar.' : 'Se guarda en este dispositivo (sin límite práctico).';
+  let info = memoryOnly ? 'Este navegador no permite guardar: los cambios se perderán al cerrar.' : 'Se guarda en este dispositivo (sin límite práctico).';
   try {
     if (navigator.storage && navigator.storage.estimate) {
       const e = await navigator.storage.estimate();
       if (e.quota) info += ` Usado: ${(e.usage / 1048576).toFixed(1)} MB de ${(e.quota / 1048576).toFixed(0)} MB.`;
     }
   } catch (_) {}
-  info += sbUser ? ' ☁ Sincronizado con tu cuenta.' : ' “Copia .json” sirve de respaldo.';
+  info += sbUser ? ' Sincronizado con tu cuenta.' : ' “Copia .json” sirve de respaldo.';
   $('#storageInfo').textContent = info;
 }
 $('#storyList').addEventListener('click', e => {
@@ -1463,11 +1490,19 @@ $('#storyList').addEventListener('click', e => {
   if (act === 'rename') { const t = prompt('Nuevo título', st.title); if (t && t.trim()) { st.title = t.trim(); st.titleManual = true; save(st); renderStories(); render(); } return; }
   if (act === 'delete') {
     if (busy) return toast('Espera a que termine la respuesta');
-    if (!confirm(`¿Borrar "${st.title}" para siempre? (Exporta una copia antes si quieres conservarla)`)) return;
-    const i = state.stories.indexOf(st);
+    const i = state.stories.indexOf(st), before = new Set(state.stories.map(s => s.id));
     state.stories[i] = { id: st.id, deleted: true, title: '', messages: [], updated: Date.now() };
     if (st.id === state.currentId) view = 'home';
-    ensureCurrent(); persistSoon(); renderStories(); render(); return;
+    ensureCurrent(); persistSoon(); renderStories(); render();
+    toast('Historia eliminada', 0, () => {
+      const j = state.stories.findIndex(s => s.id === st.id);
+      st.updated = Date.now(); // más nueva que el borrado, para que la nube también la recupere
+      if (j >= 0) state.stories[j] = st; else state.stories.push(st);
+      // si al borrar la última se creó una historia vacía, se quita
+      state.stories = state.stories.map(s => before.has(s.id) || s.messages.length || s.deleted ? s
+        : { id: s.id, deleted: true, title: '', messages: [], updated: Date.now() });      ensureCurrent(); persistSoon(); renderStories(); render();
+    });
+    return;
   }
   if (busy && st.id !== state.currentId) return toast('Espera a que termine la respuesta');
   closeAll(); openStory(st.id);
@@ -1576,8 +1611,8 @@ $('#btnTest').onclick = async () => {
   toast('Probando…', 20000);
   try {
     const t = await callModel('Responde solo con: OK', [{ role: 'user', content: 'Prueba de conexión' }], { maxTokens: 20, temperature: 0 });
-    toast('✅ Conectado. Respuesta: ' + (t.trim().slice(0, 60) || '(vacía)'), 4000);
-  } catch (e) { toast('❌ ' + e.message, 8000); }
+    toast('Conectado. Respuesta: ' + (t.trim().slice(0, 60) || '(vacía)'), 4000);
+  } catch (e) { toast('No se pudo conectar: ' + e.message, 8000); }
 };
 
 // --- Editar
@@ -1596,7 +1631,7 @@ const CFG = window.HISTORIAS_CONFIG || {};
 const SB_ON = !!(CFG.supabaseUrl && CFG.supabaseAnonKey && !/^TU_/.test(CFG.supabaseUrl) && !/^TU_/.test(CFG.supabaseAnonKey));
 const LOCAL_FLAG = 'hist-solo-local';
 let sb = null, sbUser = null, syncing = false, pushTimer = null;
-function setSync(msg) { $('#syncStatus').textContent = msg; }
+function setSync(msg, cloud) { const s = $('#syncStatus'); s.textContent = msg; if (cloud) s.insertAdjacentHTML('afterbegin', icon('cloud')); }
 function updateSyncUI() {
   $('#acctIn').hidden = !sbUser;
   $('#acctOut').hidden = !!sbUser || !SB_ON;
@@ -1743,7 +1778,7 @@ async function pushDirty() {
     if (error) throw error;
     rows.forEach(r => { state.pushed[r.id] = r.updated_at; });
     await saveNow();
-    setSync('☁ Guardado en la nube · ' + new Date().toLocaleTimeString());
+    setSync('Guardado en la nube · ' + new Date().toLocaleTimeString(), true);
   } catch (e) { setSync('Error al subir: ' + (e.message || e) + (/relation|does not exist|schema cache/i.test(e.message || '') ? ' (¿creaste la tabla? Ver GUIA.md, paso 1)' : '')); }
   finally { syncing = false; }
 }
@@ -1772,7 +1807,7 @@ async function pullAll(manual) {
     if (changed) { ensureCurrent(); await saveNow(); render(); }
     syncing = false;
     await pushDirty();
-    setSync('☁ Sincronizado · ' + new Date().toLocaleTimeString());
+    setSync('Sincronizado · ' + new Date().toLocaleTimeString(), true);
   } catch (e) {
     setSync('Error al sincronizar: ' + (e.message || e) + (/relation|does not exist|schema cache/i.test(e.message || '') ? ' (¿creaste la tabla? Ver GUIA.md, paso 1)' : ''));
   } finally { syncing = false; }
@@ -1795,13 +1830,13 @@ $('#btnContinue').onclick = continueStory;
 (async function init() {
   let saved = null;
   try { saved = await idb.get('state'); }
-  catch (e) { memoryOnly = true; toast('⚠️ Este navegador no permite guardar datos aquí (¿modo privado?). Lo que escribas se perderá al cerrar.', 7000); }
+  catch (e) { memoryOnly = true; toast('Este navegador no permite guardar datos aquí (¿modo privado?). Lo que escribas se perderá al cerrar.', 7000); }
   if (!saved) { // migrar desde la versión anterior (localStorage)
     try { const old = localStorage.getItem('historias-ia-v1'); if (old) saved = JSON.parse(old); } catch (_) {}
   }
   try { state = normalize(saved); ensureCurrent(); render(); }
   catch (e) { // datos guardados dañados: arrancar limpio sin perderlos de la nube
-    console.error(e); toast('⚠️ No se pudieron abrir los datos de este navegador (' + e.message + '). No se borraron; avísame este mensaje.', 15000);
+    console.error(e); toast('No se pudieron abrir los datos de este navegador (' + e.message + '). No se borraron; avísame este mensaje.', 15000);
     memoryOnly = true; // no sobrescribir lo guardado
     state = normalize(null); ensureCurrent();
   }
