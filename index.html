@@ -1150,7 +1150,7 @@ function render() {
     const isAi = m.role === 'assistant';
     const n = m.swipes.length;
     let acts = '';
-    if (isAi && n > 1) acts += `<button data-act="prev" data-i="${i}" title="Versión anterior">‹</button><span class="swipe">${m.sel + 1}/${n}</span><button data-act="next" data-i="${i}" title="Versión siguiente">›</button>`;
+    if (n > 1) acts += `<button data-act="prev" data-i="${i}" title="Versión anterior">‹</button><span class="swipe">${m.sel + 1}/${n}</span><button data-act="next" data-i="${i}" title="Versión siguiente">›</button>`;
     acts += `<button data-act="copy" data-i="${i}" title="Copiar">⧉</button>`;
     acts += `<button data-act="edit" data-i="${i}" title="Editar">✎</button>`;
     if (isAi && i === lastAi && !busy) {
@@ -1187,8 +1187,15 @@ chatInner.addEventListener('click', async e => {
   const b = e.target.closest('button[data-act]'); if (!b) return;
   const st = cur(), i = +b.dataset.i, m = st.messages[i]; if (!m) return;
   switch (b.dataset.act) {
-    case 'prev': m.sel = Math.max(0, m.sel - 1); save(); render(); break;
-    case 'next': m.sel = Math.min(m.swipes.length - 1, m.sel + 1); save(); render(); break;
+    case 'prev': case 'next': {
+      const to = Math.max(0, Math.min(m.swipes.length - 1, m.sel + (b.dataset.act === 'next' ? 1 : -1)));
+      if (to === m.sel) break;
+      if (m.role === 'user') { // cada versión de la idea trae su propia rama de mensajes
+        if (busy) return toast('Espera a que termine la respuesta');
+        switchBranch(st, i, to); render(); break;
+      }
+      m.sel = to; save(); render(); break;
+    }
     case 'copy': try { await navigator.clipboard.writeText(txt(m)); toast('Copiado'); } catch (_) { toast('No se pudo copiar'); } break;
     case 'edit': openEdit(i); break;
     case 'regen': generate({ regenerate: true }); break;
@@ -1267,9 +1274,13 @@ async function callModel(system, messages, opts = {}) {
   return full;
 }
 
+// regla fija (se agrega aunque se cambien las instrucciones en Ajustes)
+const WOMEN_RULE = `PERSONAJES (obligatorio)
+- La protagonista y sus intereses románticos son SIEMPRE mujeres: es un romance entre mujeres. Nunca conviertas a la pareja en un hombre ni inventes un interés romántico masculino.
+- Solo si el usuario lo pide expresamente (en su idea, en el cuaderno o entre paréntesis), escribe una pareja hetero u otra combinación.`;
 function systemFor(st) {
   const s = state.settings;
-  let system = (s.systemPrompt || DEFAULT_SYSTEM).trim();
+  let system = (s.systemPrompt || DEFAULT_SYSTEM).trim() + '\n\n' + WOMEN_RULE;
   if ((s.styleExample || '').trim()) system += `\n\n=== EJEMPLO DE ESTILO Y EXTENSIÓN ===\nImita la voz, el ritmo, el humor, la forma de los diálogos y sobre todo la EXTENSIÓN de este ejemplo. No repitas sus escenas.\n\n${s.styleExample.trim()}\n=== FIN DEL EJEMPLO ===`;
   if (st.bible.trim()) system += `\n\n=== CUADERNO DE LA HISTORIA (personajes, relaciones, lugar, reglas) ===\n${st.bible.trim()}`;
   if (st.memory.trim()) system += `\n\n=== MEMORIA: todo lo que ya ocurrió antes de los mensajes recientes ===\n${st.memory.trim()}`;
@@ -1617,12 +1628,43 @@ $('#btnTest').onclick = async () => {
 
 // --- Editar
 let editIndex = -1;
-function openEdit(i) { editIndex = i; $('#editText').value = txt(cur().messages[i]); openModal('#modalEdit'); setTimeout(() => $('#editText').focus(), 50); }
+function openEdit(i) {
+  const m = cur().messages[i];
+  if (m.role === 'user' && busy) return toast('Espera a que termine la respuesta');
+  editIndex = i; $('#editText').value = txt(m);
+  $('#btnEditSave').textContent = m.role === 'user' ? 'Guardar y regenerar' : 'Guardar';
+  openModal('#modalEdit'); setTimeout(() => $('#editText').focus(), 50);
+}
 $('#btnEditSave').onclick = () => {
-  const m = cur().messages[editIndex];
-  if (m) { m.swipes[m.sel] = $('#editText').value; save(); }
+  const st = cur(), m = st.messages[editIndex], text = $('#editText').value;
   closeAll();
+  if (!m || text === txt(m)) return;
+  if (m.role !== 'user') { m.swipes[m.sel] = text; save(); render(); return; }
+  if (!text.trim() || busy) return;
+  // idea editada: nueva versión con su propia rama; lo que venía después se queda en la versión anterior
+  const tail = st.messages.splice(editIndex + 1);
+  m.tails = m.tails || [];
+  m.tails[m.sel] = tail;
+  m.swipes.push(text); m.sel = m.swipes.length - 1; m.tails[m.sel] = null;
+  if ([m, ...tail].some(x => x.summarized)) resetMemory(st);
+  save(st); render(); generate();
 };
+// cambia la versión de una idea: guarda la rama actual y trae la de la otra versión
+function switchBranch(st, i, to) {
+  const m = st.messages[i];
+  m.tails = m.tails || [];
+  const out = st.messages.splice(i + 1), back = m.tails[to] || [];
+  m.tails[m.sel] = out; m.tails[to] = null; m.sel = to;
+  st.messages.push(...back);
+  if ([m, ...out, ...back].some(x => x.summarized)) resetMemory(st);
+  save(st);
+}
+// la memoria se armó con otra rama: se borra y se vuelve a resumir sola con la rama actual
+function resetMemory(st) {
+  st.memory = '';
+  const walk = list => (list || []).forEach(x => { if (!x) return; x.summarized = false; (x.tails || []).forEach(walk); });
+  walk(st.messages);
+}
 
 // =====================================================================
 // Cuenta e inicio de sesión (Supabase, datos en config.js) — igual que Madriguera
